@@ -2,7 +2,7 @@
 
 Skill Hermes untuk menggarap vault Obsidian `AsistenObsidian` (dan vault Obsidian lain yang ikut konvensi ini): mekanik baca/tulis note, disiplin kerja 5 fase, linter kesehatan vault, plus aturan pecah note besar.
 
-Versi: **2.7.0** (dulu bernama `obsidian`).
+Versi: **2.8.0** (dulu bernama `obsidian`).
 
 ## Isi
 
@@ -15,7 +15,7 @@ Versi: **2.7.0** (dulu bernama `obsidian`).
 | `scripts/vault_lint.py` | Linter vault (stdlib Python, tanpa dependensi): link mati, pelanggaran konvensi wajib, sampah, note besar, note yatim, aksara CJK nyasar |
 | `scripts/vault_health.py` | Pembungkus tipis untuk cron: jalankan linter, cetak ringkasan 4-5 baris |
 | `scripts/vault_impact.py` | Skor pengaruh skill rinci per sesi vault + kirim ke Discord lewat `hermes send` |
-| `scripts/vault_bus.py` | Bus sesi lintas agent: tulis/baca satu baris per sesi supaya bot lain tahu pekerjaan terakhir |
+| `scripts/vault_bus.py` | Bus sesi lintas agent dan lintas chat: status buka/tutup, id sesi, klaim note anti-bentrok, serah-terima `--untuk` |
 
 ## Pasang sebagai skill Hermes
 
@@ -45,7 +45,10 @@ Linter menulis dua berkas di vault: `04-Sistem/Vault Link Report.md` dan `04-Sis
 Bot satu tidak melihat sesi bot lain; penyambungnya file di vault `04-Sistem/Bus Sesi Agent.md`.
 
 ```bash
-python scripts/vault_bus.py --read                    # ekor 8 sesi lintas agent
+python scripts/vault_bus.py --open --note "<tujuan>"   # awal sesi (status buka)
+python scripts/vault_bus.py --read                    # sesi aktif + klaim + ekor 8 entri
+python scripts/vault_bus.py --claim "<path note>"     # kunci note (exit 2 = bentrok)
+python scripts/vault_bus.py --close --note "<hasil>"  # akhir sesi
 python scripts/vault_bus.py --read --untuk <profil>   # entri serah-terima untuk bot ini
 python scripts/vault_bus.py --write --note "<ringkas>" --untuk <profil>
 ```

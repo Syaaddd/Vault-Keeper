@@ -1,7 +1,7 @@
 ---
 name: vaultkeeper
 description: Use when working in the Obsidian vault (notes, recap, lint).
-version: 2.7.0
+version: 2.8.0
 author: Teknium (teknium1), Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]
@@ -18,13 +18,19 @@ Vault kerja: `D:/obsidian/AsistenObsidian` (`OBSIDIAN_VAULT_PATH` di `~/.hermes/
 - **Mekanik** - baca, tulis, patch, wikilink, pitfall tool.
 - **Disiplin** - 6 fase ORIENT / THINK / WRITE / RECAP / TIDY / LAPOR, supaya vault dipakai untuk berpikir dan berkarya, bukan cuma menimbun catatan.
 
-Konvensi lengkap (peta folder, format note, aturan nama, tempat rekap): `references/konvensi-vault.md`. Bus lintas agent: `scripts/vault_bus.py`. Template: `templates/note-keputusan.md`, `templates/rekap-mingguan.md`. Linter kanonik: `04-Sistem/scripts/vault_lint.py` di dalam vault (jalan di profil mana pun). Skor pengaruh sesi: `scripts/vault_impact.py`.
+Konvensi lengkap (peta folder, format note, aturan nama, tempat rekap): `references/konvensi-vault.md`. Bus lintas agent + lintas chat: `scripts/vault_bus.py`. Template: `templates/note-keputusan.md`, `templates/rekap-mingguan.md`. Linter kanonik: `04-Sistem/scripts/vault_lint.py` di dalam vault (jalan di profil mana pun). Skor pengaruh sesi: `scripts/vault_impact.py`.
 
 Skill ini dipasang di semua profil agent dan dimuat otomatis di awal sesi yang menyentuh vault (aturan di `SOUL.md` tiap profil). Skill tidak pernah "selalu dimuat" oleh Hermes: pemicunya blok `SOUL.md` per profil. Kalau bot lain kelihatan belum memakai skill ini, cek berurutan: salinan skill di profil itu, blok `SOUL.md`-nya, lalu bukti pemakaian - resep lengkap di `references/distribusi-skill-dan-monitoring.md`.
 
 ## 1. ORIENT - awal sesi, 1 file saja
 
-Baca `04-Sistem/INDEX - Vault.md` (satu layar: proyek aktif, rekap terakhir, keputusan terbuka) lalu `04-Sistem/Bus Sesi Agent.md` (ekor 8 sesi lintas bot: siapa mengerjakan apa, skor pengaruhnya, dan entri yang ditujukan ke profilmu). Dua berkas itu cukup untuk tahu keadaan sebelum menyentuh note apa pun. MOC dan 660-an note hanya dibuka kalau butuh daftar penuh; kalau topik sudah jelas, langsung `_Portal <Kategori>.md`.
+Baca `04-Sistem/INDEX - Vault.md` (satu layar: proyek aktif, rekap terakhir, keputusan terbuka) lalu `04-Sistem/Bus Sesi Agent.md` (sesi lain yang sedang jalan + klaim note + ekor 8 entri terakhir: siapa mengerjakan apa, skor pengaruhnya, entri yang ditujukan ke profilmu). Lalu catat kehadiran sesi ini:
+
+```bash
+python "<skill>/scripts/vault_bus.py" --open --note "<tujuan sesi ini>"
+```
+
+Itu yang membuat sesi ini terlihat oleh sesi lain - termasuk 10 chat bot yang sama yang jalan bersamaan. Dua berkas itu cukup untuk tahu keadaan sebelum menyentuh note apa pun. MOC dan 660-an note hanya dibuka kalau butuh daftar penuh; kalau topik sudah jelas, langsung `_Portal <Kategori>.md`.
 
 Refresh index + laporan link satu perintah:
 
@@ -99,19 +105,24 @@ Pesan dipagu 1900 karakter (batas Discord); blok opsional dipotong dari yang pal
 
 Skor itu proksi terukur (kesehatan vault + jejak kerja), bukan uji kausal. Laporkan apa adanya; jangan naikkan angka dengan mengarang kerja. Isi `--note` supaya tren bisa dibaca manusia, bukan cuma angka naik-turun. Kalau pengiriman gagal, sebut kegagalannya di balasan akhir sesi, jangan diam. Target channel, cron `--no-agent`, dan cara membaca `history` untuk analisis tren ada di `references/distribusi-skill-dan-monitoring.md`.
 
-## 7. Bus sesi lintas agent (nyambung antar bot)
+## 7. Bus sesi lintas agent dan lintas chat
 
-Bot satu tidak melihat sesi bot lain; yang menyambungkan mereka adalah file di vault. `04-Sistem/Bus Sesi Agent.md` adalah bus-nya: satu baris per sesi, berisi waktu, profil, aktor, skor pengaruh, jumlah note yang berubah, dan ringkas kerja. Bot lain membacanya di fase ORIENT, jadi tahu apa yang baru dikerjakan dan apa yang belum selesai.
+Satu bot bisa punya banyak chat jalan bersamaan, dan Hermes memisahkan riwayat, memory, serta konteks tiap sesi. Yang menyambungkan mereka adalah file di vault: `04-Sistem/Bus Sesi Agent.md`. Tiap sesi menuliskan kehadirannya di awal, membaca sesi lain yang sedang aktif, mengunci note yang digarap, lalu menutup dengan hasil + skor. Bot lain memakai file yang sama, jadi satu mekanisme ini menutup dua kebutuhan: antar chat dalam satu bot, dan antar bot.
 
 ```bash
-python "<skill>/scripts/vault_bus.py" --read                        # ekor 8 sesi
-python "<skill>/scripts/vault_bus.py" --read --untuk <profil>       # + entri untuk profil bot ini
-python "<skill>/scripts/vault_bus.py" --write --note "<ringkas>" --untuk <profil>
+python "<skill>/scripts/vault_bus.py" --open --note "<tujuan sesi>"      # awal sesi
+python "<skill>/scripts/vault_bus.py" --read                             # sesi aktif + klaim + 8 entri terakhir
+python "<skill>/scripts/vault_bus.py" --read --untuk <profil>            # + entri serah-terima
+python "<skill>/scripts/vault_bus.py" --claim "<path note>"              # sebelum menyunting note
+python "<skill>/scripts/vault_bus.py" --release "<path note>"            # kalau batal menyunting
+python "<skill>/scripts/vault_bus.py" --close --note "<hasil>"           # akhir sesi
 ```
 
-- Baris bus ditulis otomatis oleh `vault_impact.py` di akhir sesi (skor, jumlah note berubah, isi `--note`). Jangan tulis tangan; kalau lupa skornya, jalan ulang skrip impact.
-- Serah-terima kerja ke bot lain: tulis entri dengan `--untuk <profil>` (mis. `--untuk developer-wahyu`). Bot tujuan melihatnya di `--read --untuk <profil>` pada `ORIENT`, jadi tidak perlu dikirim lewat chat.
-- Entri disimpan per bulan di `04-Sistem/data/bus-sesi-agent - YYYY-MM.md`; note depan cuma menampilkan ekor supaya sekali baca selesai. Arsip bulanan jangan diedit tangan.
+- Baris berisi: waktu, profil, aktor, id sesi, chat, status (buka/tutup), skor pengaruh, jumlah note berubah, ringkas kerja, opsional `untuk: <profil>`. Id sesi diambil dari `HERMES_SESSION_ID`, chat dari `HERMES_SESSION_CHAT_NAME`, jadi dua sesi bot yang sama tetap bisa dibedakan.
+- Blok "Sesi aktif" menampilkan sesi status buka maksimal 6 jam terakhir; sesi lain yang masih jalan langsung kelihatan sebelum kamu menyentuh note yang sama. Status tutup ditulis otomatis oleh `vault_impact.py` di fase LAPOR; `--close` untuk sesi yang ditutup manual.
+- Klaim note: `--claim "<path>"` mengunci satu note supaya dua sesi tidak menyunting bareng. Skrip keluar dengan kode 2 kalau note itu dipegang sesi lain; kalau itu terjadi, JANGAN lanjut menyunting note tersebut - pilih note lain atau sepakati dulu lewat bus, dan sebutkan bentroknya di balasan akhir. Klaim otomatis dilepas saat sesi ditutup; klaim yang menggantung lewat 6 jam dianggap mati.
+- Serah-terima kerja ke bot lain: `--close --note "<kelanjutannya>" --untuk <profil>` (mis. `--untuk developer-wahyu`). Bot tujuan melihatnya di ORIENT lewat `--read --untuk <profil>`, jadi tidak perlu kirim chat.
+- Entri disimpan per bulan di `04-Sistem/data/bus-sesi-agent - YYYY-MM.md`; note depan hanya memuat sesi aktif, klaim, dan ekor 8 entri supaya sekali baca selesai. Arsip bulanan jangan diedit tangan. Klaim tersimpan di `04-Sistem/bus_klaim.json`.
 
 ## Distribusi skill (ubah satu, sebar ke semua)
 
