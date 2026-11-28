@@ -72,7 +72,8 @@ def baris(note, untuk="", skor=None, notes=0, profil=None, aktor=None, when=None
     when = when or now()
     profil = profil or lingkungan()[0]
     aktor = aktor or lingkungan()[1]
-    s = f"- {when:%d %b %H:%M} · {profil} ({aktor})"
+    who = f" ({aktor})" if aktor and aktor != "-" else ""
+    s = f"- {when:%d %b %H:%M} · {profil}{who}"
     if skor is not None:
         s += f" · skor {skor}%"
     if notes:
