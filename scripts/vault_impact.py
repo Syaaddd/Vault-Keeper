@@ -256,6 +256,8 @@ def main():
     ap.add_argument("--send-if-stale", type=float, default=0,
                     help="kirim hanya kalau laporan terakhir lebih lama dari N jam")
     ap.add_argument("--note", default="", help="konteks sesi ikut dilaporkan")
+    ap.add_argument("--untuk", default="", help="tandai entri bus untuk profil agent tertentu")
+    ap.add_argument("--no-bus", action="store_true", help="jangan tulis entri ke bus sesi lintas agent")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
@@ -283,6 +285,13 @@ def main():
     head = git("rev-parse", "HEAD")
     msg = render(m, rp, prev, sc, det, head, notes, a.note)
     save_state(m, rp, head, sc, a.note)
+    if not a.no_bus:
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import vault_bus
+            vault_bus.tulis(a.note or f"kerja vault ({len(notes)} note berubah)", a.untuk, sc, len(notes))
+        except Exception as e:  # bus tidak boleh menggagalkan laporan
+            print(f"bus: gagal tulis ({e})")
     print(json.dumps({"skor": sc, "anjuran": rp["anjuran"], **det, **m}, ensure_ascii=False) if a.json else msg)
     if a.send:
         r = subprocess.run(["hermes", "send", "--to", CHANNEL, "--file", "-"],

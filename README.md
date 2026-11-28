@@ -2,7 +2,7 @@
 
 Skill Hermes untuk menggarap vault Obsidian `AsistenObsidian` (dan vault Obsidian lain yang ikut konvensi ini): mekanik baca/tulis note, disiplin kerja 5 fase, linter kesehatan vault, plus aturan pecah note besar.
 
-Versi: **2.5.0** (dulu bernama `obsidian`).
+Versi: **2.7.0** (dulu bernama `obsidian`).
 
 ## Isi
 
@@ -14,7 +14,8 @@ Versi: **2.5.0** (dulu bernama `obsidian`).
 | `templates/rekap-mingguan.md` | Template rekap lintas proyek mingguan |
 | `scripts/vault_lint.py` | Linter vault (stdlib Python, tanpa dependensi): link mati, pelanggaran konvensi wajib, sampah, note besar, note yatim, aksara CJK nyasar |
 | `scripts/vault_health.py` | Pembungkus tipis untuk cron: jalankan linter, cetak ringkasan 4-5 baris |
-| `scripts/vault_impact.py` | Skor pengaruh skill (0-100) per sesi vault + kirim ke Discord lewat `hermes send` |
+| `scripts/vault_impact.py` | Skor pengaruh skill rinci per sesi vault + kirim ke Discord lewat `hermes send` |
+| `scripts/vault_bus.py` | Bus sesi lintas agent: tulis/baca satu baris per sesi supaya bot lain tahu pekerjaan terakhir |
 
 ## Pasang sebagai skill Hermes
 
@@ -38,6 +39,18 @@ python scripts/vault_lint.py --vault "D:/obsidian/AsistenObsidian" --report --in
 Opsi lain: `--list broken`, `--list konvensi`, `--list sampah`, `--list besar`, `--list yatim` (tanpa nilai = semua).
 
 Linter menulis dua berkas di vault: `04-Sistem/Vault Link Report.md` dan `04-Sistem/INDEX - Vault.md` (keduanya auto-generate, jangan diedit manual).
+
+## Bus sesi lintas agent (fase ORIENT + LAPOR)
+
+Bot satu tidak melihat sesi bot lain; penyambungnya file di vault `04-Sistem/Bus Sesi Agent.md`.
+
+```bash
+python scripts/vault_bus.py --read                    # ekor 8 sesi lintas agent
+python scripts/vault_bus.py --read --untuk <profil>   # entri serah-terima untuk bot ini
+python scripts/vault_bus.py --write --note "<ringkas>" --untuk <profil>
+```
+
+`vault_impact.py` menulis baris bus otomatis di akhir sesi (skor, jumlah note berubah, isi `--note`). Arsip bulanan di `04-Sistem/data/bus-sesi-agent - YYYY-MM.md`; note depan hanya ekor supaya sekali baca selesai.
 
 ## Skor pengaruh tiap sesi (fase LAPOR)
 
