@@ -2,7 +2,7 @@
 
 Skill Hermes untuk menggarap vault Obsidian `AsistenObsidian` (dan vault Obsidian lain yang ikut konvensi ini): mekanik baca/tulis note, disiplin kerja 6 fase, linter kesehatan vault, bus sesi lintas agent dan lintas chat, skor pengaruh per sesi, plus aturan pecah note besar.
 
-Versi: **2.8.2** (dulu bernama `obsidian`).
+Versi: **2.8.3** (dulu bernama `obsidian`).
 
 ## Isi
 
@@ -13,6 +13,7 @@ Versi: **2.8.2** (dulu bernama `obsidian`).
 | `references/distribusi-skill-dan-monitoring.md` | Cara memasang di profil baru, memicu pemuatan otomatis, dan membuktikan bot memakainya |
 | `templates/note-keputusan.md` | Template note keputusan (Konteks, Opsi, Keputusan, Alasan, Konsekuensi, Pembalik) |
 | `templates/rekap-mingguan.md` | Template rekap lintas proyek mingguan |
+| `templates/soul-auto-load.md` | Blok siap tempel di `SOUL.md` supaya skill ini dimuat tiap sesi + cara memeriksanya |
 | `scripts/vault_lint.py` | Linter vault (stdlib Python, tanpa dependensi): link mati, pelanggaran konvensi wajib, sampah, note besar, note yatim, aksara CJK nyasar |
 | `scripts/vault_health.py` | Pembungkus tipis untuk cron: jalankan linter, cetak ringkasan 4-5 baris |
 | `scripts/vault_impact.py` | Skor pengaruh skill rinci per sesi vault + kirim ke Discord lewat `hermes send` |
@@ -34,6 +35,15 @@ Di Windows, direktori profilnya misalnya `C:\Users\<user>\AppData\Local\hermes\s
 Setelah itu skill bisa dimuat dengan `skill_view(name='vaultkeeper')`.
 
 Hermes tidak punya mekanisme "skill selalu dimuat": pemuatan otomatis dipicu blok aturan di `SOUL.md` tiap profil. Contoh blok itu plus cara membuktikan bot benar memakainya ada di `references/distribusi-skill-dan-monitoring.md`.
+
+## Aktifkan tiap sesi lewat SOUL.md
+
+Skill Hermes selalu on-demand. Supaya `vaultkeeper` dimuat tiap sesi yang menyentuh vault, tempel satu blok pendek di `SOUL.md` profil (`~/AppData/Local/hermes/SOUL.md` untuk profil default, `~/AppData/Local/hermes/profiles/<nama>/SOUL.md` untuk profil lain). Isi `SOUL.md` ikut system prompt tiap sesi, jadi blok itu berfungsi sebagai pemicu.
+
+Blok siap tempel, tabel efek tiap fase, dan daftar periksa kalau blok tidak berefek: `templates/soul-auto-load.md`. Dua hal yang paling sering salah:
+
+- Blok ditempel di sesi yang sedang berjalan; efeknya baru terasa di sesi berikutnya, karena prompt sesi aktif tidak dibangun ulang.
+- Skill belum terpasang di profil itu. Cek `hermes --profile <nama> skills list`, harus tampil `enabled` sebelum menyalahkan `SOUL.md`.
 
 ## Jalankan linter
 
@@ -102,6 +112,7 @@ hermes cron create "0 8 * * 1" --name "Vault health mingguan" --script vault_hea
 
 | Versi | Isi |
 |---|---|
+| 2.8.3 | Template `templates/soul-auto-load.md`: blok siap tempel untuk memicu skill tiap sesi lewat `SOUL.md`, plus cara memeriksanya; README dapat bagian cara aktivasi |
 | 2.8.2 | Linter menandai link mati >= 5 rujukan sebagai "calon note baru" di laporan + INDEX, plus aturan link mati tidak dihapus kecuali salah sintaks/nama |
 | 2.8.1 | Pembuktian bus: wajib sesi paralel + probe bot nyata sebelum melapor "bus sudah jalan" |
 | 2.8.0 | Bus sesi lintas chat: status buka/tutup, id sesi + chat, klaim note anti-bentrok (`bus_klaim.json`) |

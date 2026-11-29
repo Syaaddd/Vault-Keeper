@@ -1,7 +1,7 @@
 ---
 name: vaultkeeper
 description: Use when working in the Obsidian vault (notes, recap, lint).
-version: 2.8.2
+version: 2.8.3
 author: Teknium (teknium1), Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]
@@ -18,7 +18,7 @@ Vault kerja: `D:/obsidian/AsistenObsidian` (`OBSIDIAN_VAULT_PATH` di `~/.hermes/
 - **Mekanik** - baca, tulis, patch, wikilink, pitfall tool.
 - **Disiplin** - 6 fase ORIENT / THINK / WRITE / RECAP / TIDY / LAPOR, supaya vault dipakai untuk berpikir dan berkarya, bukan cuma menimbun catatan.
 
-Konvensi lengkap (peta folder, format note, aturan nama, tempat rekap): `references/konvensi-vault.md`. Bus lintas agent + lintas chat: `scripts/vault_bus.py`. Template: `templates/note-keputusan.md`, `templates/rekap-mingguan.md`. Linter kanonik: `04-Sistem/scripts/vault_lint.py` di dalam vault (jalan di profil mana pun). Skor pengaruh sesi: `scripts/vault_impact.py`.
+Konvensi lengkap (peta folder, format note, aturan nama, tempat rekap): `references/konvensi-vault.md`. Bus lintas agent + lintas chat: `scripts/vault_bus.py`. Template: `templates/note-keputusan.md`, `templates/rekap-mingguan.md`, `templates/soul-auto-load.md` (blok siap tempel untuk mengaktifkan skill ini tiap sesi lewat `SOUL.md`). Linter kanonik: `04-Sistem/scripts/vault_lint.py` di dalam vault (jalan di profil mana pun). Skor pengaruh sesi: `scripts/vault_impact.py`.
 
 Skill ini dipasang di semua profil agent dan dimuat otomatis di awal sesi yang menyentuh vault (aturan di `SOUL.md` tiap profil). Skill tidak pernah "selalu dimuat" oleh Hermes: pemicunya blok `SOUL.md` per profil. Kalau bot lain kelihatan belum memakai skill ini, cek berurutan: salinan skill di profil itu, blok `SOUL.md`-nya, lalu bukti pemakaian - resep lengkap di `references/distribusi-skill-dan-monitoring.md`.
 
@@ -130,7 +130,7 @@ Sebelum melaporkan "bus sudah jalan", buktikan dengan sesi paralel + probe bot n
 
 Skill ini hidup di empat tempat dan wajib disamakan setiap kali isinya diubah:
 
-1. `~/AppData/Local/hermes/skills/note-taking/vaultkeeper/` - sumber kanonik (SKILL.md, references/, templates/, scripts/).
+1. `~/AppData/Local/hermes/skills/note-taking/vaultkeeper/` - sumber kanonik (SKILL.md, references/, templates/, scripts/). Blok pemicu tiap sesi: `templates/soul-auto-load.md`.
 2. `profiles/<nama>/skills/note-taking/vaultkeeper/` - salinan untuk tiap profil aktif. Salin ulang SELURUH folder dengan `shutil.copytree` setelah `shutil.rmtree`, jangan menambal satu berkas per profil; salinan yang tertinggal versinya bikin dua perilaku berbeda antar bot.
 3. `05-Skills/note-taking/vaultkeeper.md` di vault - mirror. Tulis dari badan `SKILL.md` (bagian setelah frontmatter) plus satu baris versi di atasnya, lalu commit di repo vault.
 4. Repo `Syaaddd/Vault-Keeper-` branch `main` - clone ke scratch, salin `SKILL.md` + `references/` `templates/` `scripts/`, commit (pesan bahasa Indonesia bergaya `feat(skill): ...`), push, lalu buktikan lewat `gh api repos/Syaaddd/Vault-Keeper-/git/trees/main?recursive=1`.

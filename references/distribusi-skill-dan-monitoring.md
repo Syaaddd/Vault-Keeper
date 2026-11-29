@@ -22,6 +22,8 @@ Profil yang berstatus pending-delete tetap ikut disalin kalau murah, tapi jangan
 
 Hermes tidak punya opsi "always load skill"; skill selalu on-demand. Yang membuatnya termuat tiap sesi adalah blok pendek di `SOUL.md` tiap profil, misalnya:
 
+Blok siap tempel + cara pakai + pemeriksaan kalau tidak berefek: `templates/soul-auto-load.md`.
+
 ```markdown
 ## Vault Obsidian (otomatis, tiap sesi)
 
