@@ -1,7 +1,7 @@
 ---
 name: vaultkeeper
 description: Use when working in the Obsidian vault (notes, recap, lint).
-version: 2.8.0
+version: 2.8.2
 author: Teknium (teknium1), Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]
@@ -71,7 +71,7 @@ Cara pangkas index yang membengkak: pindahkan deskripsi panjang dari MOC ke `_Po
 
 Note besar (di atas sekitar 60 KB): pecah jadi note depan ringkas plus arsip `data/<nama> - arsip NN.md` (potongan maksimal sekitar 45 KB). Note depan simpan status/ringkasan/aturan + bagian `## Arsip`. Cara aman: pecah per blok heading, tulis tiap blok dari data yang sudah dipegang di memori ke file arsip, lalu VERIFIKASI tiap heading dan tiap badan blok masih ada di gabungan note depan + arsip (hitungan blok hilang wajib 0) sebelum menimpa note depan. Note yang ditulis cron: dump baru ke `data/<nama> - YYYY-MM.md`, note depan hanya baris status, dan prompt job-nya ikut diubah.
 
-Sweep link mati: resolusi berurutan - nama persis (case-insensitive) -> `_Portal <stem>` -> bentuk ternormalisasi -> satu-satunya kandidat berawalan sama (panjang kunci minimal 6). Jangan pakai pencocokan `contains` tanpa syarat tunggal: hasilnya sampah seperti `[[Security]]`. Sesudah sapu, jalankan linter lagi dan pastikan jumlah link mati turun dan tidak ada link baru rusak. Target yang benar-benar tidak ada = note belum ditulis: biarkan, cukup tercatat di `Vault Link Report.md`.
+Sweep link mati: resolusi berurutan - nama persis (case-insensitive) -> `_Portal <stem>` -> bentuk ternormalisasi -> satu-satunya kandidat berawalan sama (panjang kunci minimal 6). Jangan pakai pencocokan `contains` tanpa syarat tunggal: hasilnya sampah seperti `[[Security]]`. Sesudah sapu, jalankan linter lagi dan pastikan jumlah link mati turun dan tidak ada link baru rusak. Target yang benar-benar tidak ada = note belum ditulis: biarkan, cukup tercatat di `Vault Link Report.md`. Link mati **tidak dihapus** kecuali salah sintaks (contoh `[[...slug]]` dari kode Next.js) atau salah nama target. Target dengan >= 5 rujukan dicap "calon note baru" di `Vault Link Report.md` dan `INDEX - Vault.md` (ambang di `CALON_MIN`); itu daftar kerja tertinggi, tulis note-nya, jangan buang link-nya.
 
 Note yatim (tanpa backlink): tautkan dari portal folder lewat heading `## Catatan Belum Tertaut`, satu bullet per note. Jangan menambahkan heading itu ke note yang ditulis cron, portal, mirror skill, atau arsip `data/` - agent cron bisa menulis ulang file itu dan tautannya hilang.
 
@@ -123,6 +123,8 @@ python "<skill>/scripts/vault_bus.py" --close --note "<hasil>"           # akhir
 - Klaim note: `--claim "<path>"` mengunci satu note supaya dua sesi tidak menyunting bareng. Skrip keluar dengan kode 2 kalau note itu dipegang sesi lain; kalau itu terjadi, JANGAN lanjut menyunting note tersebut - pilih note lain atau sepakati dulu lewat bus, dan sebutkan bentroknya di balasan akhir. Klaim otomatis dilepas saat sesi ditutup; klaim yang menggantung lewat 6 jam dianggap mati.
 - Serah-terima kerja ke bot lain: `--close --note "<kelanjutannya>" --untuk <profil>` (mis. `--untuk developer-wahyu`). Bot tujuan melihatnya di ORIENT lewat `--read --untuk <profil>`, jadi tidak perlu kirim chat.
 - Entri disimpan per bulan di `04-Sistem/data/bus-sesi-agent - YYYY-MM.md`; note depan hanya memuat sesi aktif, klaim, dan ekor 8 entri supaya sekali baca selesai. Arsip bulanan jangan diedit tangan. Klaim tersimpan di `04-Sistem/bus_klaim.json`.
+
+Sebelum melaporkan "bus sudah jalan", buktikan dengan sesi paralel + probe bot nyata - resepnya di `references/distribusi-skill-dan-monitoring.md` bagian 3b. Klaim di balasan akhir harus berangkat dari keluaran perintah, bukan dari harapan bahwa sesi lain akan mematuhinya.
 
 ## Distribusi skill (ubah satu, sebar ke semua)
 

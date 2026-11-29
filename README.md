@@ -2,7 +2,7 @@
 
 Skill Hermes untuk menggarap vault Obsidian `AsistenObsidian` (dan vault Obsidian lain yang ikut konvensi ini): mekanik baca/tulis note, disiplin kerja 6 fase, linter kesehatan vault, bus sesi lintas agent dan lintas chat, skor pengaruh per sesi, plus aturan pecah note besar.
 
-Versi: **2.8.0** (dulu bernama `obsidian`).
+Versi: **2.8.2** (dulu bernama `obsidian`).
 
 ## Isi
 
@@ -44,6 +44,8 @@ python scripts/vault_lint.py --vault "D:/obsidian/AsistenObsidian" --report --in
 Opsi lain: `--list broken`, `--list konvensi`, `--list sampah`, `--list besar`, `--list yatim` (tanpa nilai = semua).
 
 Linter menulis dua berkas di vault: `04-Sistem/Vault Link Report.md` dan `04-Sistem/INDEX - Vault.md` (keduanya auto-generate, jangan diedit manual).
+
+Link mati dengan >= 5 rujukan ditandai **calon note baru** di kedua berkas itu (ambang di `CALON_MIN`). Aturan yang dipakai: link mati tidak dihapus kecuali salah sintaks (contoh `[[...slug]]` dari kode Next.js) atau salah nama target; target yang memang belum ditulis berarti note-nya yang perlu dibuat, bukan link-nya yang dibuang.
 
 ## Bus sesi lintas agent dan lintas chat (fase ORIENT + LAPOR)
 
@@ -100,6 +102,8 @@ hermes cron create "0 8 * * 1" --name "Vault health mingguan" --script vault_hea
 
 | Versi | Isi |
 |---|---|
+| 2.8.2 | Linter menandai link mati >= 5 rujukan sebagai "calon note baru" di laporan + INDEX, plus aturan link mati tidak dihapus kecuali salah sintaks/nama |
+| 2.8.1 | Pembuktian bus: wajib sesi paralel + probe bot nyata sebelum melapor "bus sudah jalan" |
 | 2.8.0 | Bus sesi lintas chat: status buka/tutup, id sesi + chat, klaim note anti-bentrok (`bus_klaim.json`) |
 | 2.7.0 | Bus sesi lintas agent (`vault_bus.py`) + serah-terima `--untuk` |
 | 2.6.0 | Laporan skor pengaruh dibuat rinci per butir + delta + kandidat kerja + tren |

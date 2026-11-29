@@ -25,7 +25,7 @@ Hermes tidak punya opsi "always load skill"; skill selalu on-demand. Yang membua
 ```markdown
 ## Vault Obsidian (otomatis, tiap sesi)
 
-Sesi yang menyentuh vault `D:/obsidian/AsistenObsidian` atau memory kerja agent: load skill `vaultkeeper` DULU (`skill_view(name='vaultkeeper')`), ikuti 6 fasenya sebelum menulis note apa pun. Sesudah sesi vault apa pun (termasuk yang cuma membaca), jalankan skor pengaruh: `python <skills>/note-taking/vaultkeeper/scripts/vault_impact.py --send`. Dilarang `git clean -f` di vault.
+Sesi yang menyentuh vault `D:/obsidian/AsistenObsidian` atau memory kerja agent: load skill `vaultkeeper` DULU (`skill_view(name='vaultkeeper')`), ikuti 6 fasenya sebelum menulis note apa pun. Awal sesi: `python <skills>/note-taking/vaultkeeper/scripts/vault_bus.py --open --note "<tujuan>"`, lalu baca `04-Sistem/Bus Sesi Agent.md`; sebelum menyunting note pakai `--claim <path>` (kode keluar 2 = note dipegang sesi lain, jangan lanjut). Sesudah sesi vault apa pun (termasuk yang cuma membaca), jalankan skor pengaruh: `python <skills>/note-taking/vaultkeeper/scripts/vault_impact.py --send`. Serah-terima kerja ke bot lain pakai `--untuk <profil>`. Dilarang `git clean -f` di vault.
 ```
 
 SOUL.md memang ikut masuk system prompt: `grep <string-khas> profiles/<nama>/sessions/request_dump_*.json` mengembalikan hit pada sesi yang dibuka setelah suntingan (sesi yang masih berjalan tetap pakai prompt lama, jadi perubahan baru terasa di sesi berikutnya).
@@ -40,7 +40,26 @@ Jangan percaya klaim bot. Tiga bukti, dipakai berurutan:
 2. One-shot: `hermes --profile <nama> -z "<tugas ringan yang memicu skill>"` -> jawabannya mengikuti fase skill.
 3. Efek samping terukur: cari nama skill di `profiles/<nama>/logs/agent.log`, dan pastikan mtime berkas state (`04-Sistem/vault_impact_state.json`) berubah sesudah sesi bot itu - itu bukti skrip benar dijalankan bot, bukan oleh sesi lain.
 
-`skill_view completed (…, N chars)` di agent.log tidak mencetak nama skill; pakai panjang isi atau bukti (3), bukan log saja. Jalur `--deliver bot-chat:<profil>` tidak selalu bisa dipakai dari `hermes send`; memicu bot lain paling andal lewat one-shot `-z` atau dengan mengirim pesan ke channel chat bot itu.
+`skill_view completed (…, N chars)` di agent.log tidak mencetak nama skill; pakai panjang isi atau bukti (3), bukan log saja. `hermes send --to bot-chat:<profil>` bukan platform terdaftar (balasannya `Unknown or unregistered plugin platform: bot-chat`): untuk menyentuh bot lain, pakai bus vault (`--untuk <profil>`) atau one-shot `-z`, jangan mengarang nama platform.
+
+## 3b. Buktikan bus bekerja antar sesi dan antar chat
+
+Bus itu file di vault; sesi tidak akan saling lihat kalau salah satu tidak menjalankan perintahnya. Uji dua lapis, jangan puas dengan "skrip jalan":
+
+1. **Simulasi sesi paralel** - pakai `subprocess` dengan env tiruan untuk memalsukan sesi lain, tanpa membuka chat kedua:
+
+```python
+envA = dict(os.environ, HERMES_SESSION_PROFILE="default", HERMES_SESSION_ID="20261128_200000_aaaa1111",
+            HERMES_SESSION_CHAT_NAME="<server> / #channel / chat A", HERMES_SESSION_CHAT_TYPE="thread")
+subprocess.run([sys.executable, BUS, "--open", "--note", "mengerjakan note X"], env=envA)
+subprocess.run([sys.executable, BUS, "--claim", "03-Referensi/X.md"], env=envA)
+```
+
+Lalu periksa dengan identitas berbeda: `--read` harus menampilkan baris sesi A di blok "Sesi aktif" dan klaimnya, `--claim` pada note yang sama harus keluar kode 2, dan `--close` sesi A harus membuat klaimnya hilang sendiri. Sesi kedua yang tidak melihat apa pun = id sesi/chat tidak terbaca dari env (cek `HERMES_SESSION_ID`, `HERMES_SESSION_CHAT_NAME` benar-benar terisi).
+
+2. **Probe bot nyata** - jalankan sesi bot lain sekali pakai, minta ia melaporkan apa yang dilihatnya: `hermes --profile <nama> -z "ORIENT: buka sesi ini di bus, sebutkan sesi aktif dan klaim note, lalu tutup sesuai fase LAPOR"`. Bukti lulus = jawabannya menyebut id sesi dirinya sendiri dan sengaja TIDAK menyentuh note yang diklaim sesi lain. Sesi nyata mengisi id sesi/chat dari env Hermes, jadi probe ini juga yang menguji jalur env, bukan cuma jalur argumen.
+
+Bersihkan sesi tiruan sesudah uji (`--close`, `--release --paksa`) - klaim yang tertinggal dari uji akan memblokir sesi nyata dan bikin bingung saat debug.
 
 ## 4. Kirim laporan ke channel Discord
 

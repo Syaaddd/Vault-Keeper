@@ -213,7 +213,7 @@ def gen_index(vault, notes, report, inbound, big):
         for rel, full in decisions:
             out.append(f"- [[{os.path.basename(rel)[:-3]}]] - {fmt(full)}")
     else:
-        out.append("- belum ada. Pola: `Keputusan - <Topik>.md` (lihat skill `vaultkeeper`).")
+        out.append("- belum ada. Pola: `Keputusan - <Topik>.md` (lihat skill `obsidian`).")
     out.append("")
     out.append("## Pintu masuk")
     for p in portals:
@@ -226,6 +226,13 @@ def gen_index(vault, notes, report, inbound, big):
     out.append("")
     out.append("## Cek kesehatan")
     out.append(f"- Link mati: {len(report['broken'])} target ({sum(len(v) for v in report['broken'].values())} rujukan)")
+    calon = calon_notes(report)
+    if calon:
+        daftar = ", ".join(f"`[[{t}]]` ({n})" for t, n in sorted(calon.items(), key=lambda kv: -kv[1]))
+        out.append(f"- Calon note baru (link mati >= {CALON_MIN} rujukan): {len(calon)} - {daftar}")
+    else:
+        out.append(f"- Calon note baru (link mati >= {CALON_MIN} rujukan): tidak ada")
+    out.append("- Aturan link mati: **tidak dihapus** kecuali salah sintaks (contoh `[[...slug]]`) atau salah nama target; target note yang belum ditulis = permintaan tertinggi, tulis note-nya.")
     wajib_n = sum(1 for iss in report["issues"].values() if any(i.startswith(WAJIB_PREFIX) for i in iss))
     out.append(f"- Pelanggaran konvensi wajib: {wajib_n} note")
     out.append(f"- File sampah: {len(report['junk'])}")
@@ -260,6 +267,14 @@ def portal_hint(target, stems):
     return " (" + "; ".join(hints) + ")" if hints else ""
 
 
+CALON_MIN = 5  # link mati dengan >= rujukan ini dicap "calon note baru"
+
+
+def calon_notes(report):
+    """Target link mati yang permintaannya tinggi: kandidat note baru, bukan sampah."""
+    return {t: len(v) for t, v in report["broken"].items() if len(v) >= CALON_MIN}
+
+
 def emit(out, items, cap=40):
     for it in items[:cap]:
         out.append(it)
@@ -292,6 +307,16 @@ def gen_report(report, big, notes):
         emit(out, items)
     else:
         out.append("- tidak ada")
+    out.append("")
+    out.append(f"## Calon note baru (link mati >= {CALON_MIN} rujukan)")
+    calon = calon_notes(report)
+    if calon:
+        out.append("- Aturan: link mati **tidak dihapus** kecuali salah sintaks (contoh `[[...slug]]`) atau salah nama target. Target note yang belum ditulis justru penanda permintaan tertinggi - tulis note-nya, jangan buang link-nya.")
+        for target in sorted(calon, key=lambda k: -calon[k]):
+            refs = sorted(report["broken"][target])
+            out.append(f"- `[[{target}]]` - {calon[target]} rujukan dari {len(refs)} file: {', '.join('`' + r + '`' for r in refs[:4])}")
+    else:
+        out.append(f"- tidak ada (ambang {CALON_MIN} rujukan)")
     out.append("")
     out.append("## Pelanggaran wajib (nama file, aksara CJK)")
     emit(out, [f"- `{rel}`: {', '.join(wajib[rel])}" for rel in sorted(wajib)]) if wajib else out.append("- tidak ada")
