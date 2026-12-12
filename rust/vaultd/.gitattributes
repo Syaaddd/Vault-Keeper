@@ -1,0 +1,3 @@
+# Skrip batch wajib CRLF: cmd.exe no-op kalau berkasnya LF.
+*.cmd text eol=crlf
+*.bat text eol=crlf
