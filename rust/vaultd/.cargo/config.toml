@@ -1,0 +1,11 @@
+# Tanpa MSVC dan tanpa hak admin: toolchain gnu ditautkan ke winlibs GCC (mingw-w64 UCRT).
+# LLVM-mingw tidak dipakai: clang tidak membawa libgcc/libgcc_eh yang diminta target gnu.
+# crt-static supaya biner tidak butuh DLL runtime mingw di sebelahnya.
+# target-dir diarahkan ke D: supaya tidak memakan sisa ruang C:.
+
+[build]
+target-dir = "D:/tools/target"
+
+[target.x86_64-pc-windows-gnu]
+linker = "D:/tools/winlibs/mingw64/bin/gcc.exe"
+rustflags = ["-C", "target-feature=+crt-static"]
