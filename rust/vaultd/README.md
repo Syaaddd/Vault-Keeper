@@ -17,6 +17,8 @@ Aturan link mati sengaja identik dengan `vault_lint.py`: alias dan `#bagian` dib
 
 | Metode | Path | Isi |
 |--------|------|-----|
+| GET | `/` | GUI 5 panel (skor+tren, bus+klaim, kepatuhan, utang vault, git) |
+| GET | `/api/panel` | satu JSON berisi semua data panel: `health`, `skor`, `bus`, `utang`, `git` |
 | GET | `/api/health` | status, path vault, uptime, klien WebSocket, waktu pindai, jumlah note |
 | GET | `/api/metrics` | ringkasan + daftar `calon` dan `dead` (semua target mati) |
 | GET | `/api/history?n=100` | baris riwayat terakhir dari `04-Sistem/data/vaultd-history.jsonl` |
@@ -24,6 +26,8 @@ Aturan link mati sengaja identik dengan `vault_lint.py`: alias dan `#bagian` dib
 | GET | `/ws` | WebSocket: snapshot saat connect, lalu dorongan baru tiap angka berubah |
 
 Riwayat ditulis sebagai JSONL (satu baris per perubahan angka), bukan SQLite: cukup untuk tren di GUI, tanpa dependensi native. Baris baru hanya ditambahkan kalau `notes`, `dead_targets`, `dead_refs`, `orphans`, atau `calon` berubah, jadi pindai berkala tiap 60 detik tidak membengkakkan berkas. `VAULTD_RESCAN_S` mengatur jeda pindai berkala (`0` = mati). Ini menggantikan watcher berkas; tambah crate `notify` kalau nanti perlu reaksi dalam hitungan detik.
+
+GUI-nya satu berkas `assets/gui.html` (HTML + CSS + JS polos, tanpa build frontend), ditanam ke dalam biner lewat `include_str!`. Halaman memuat `/api/panel` sekali, lalu memuat ulang tiap ada dorongan dari `/ws`. Panel git memanggil program `git` (bukan crate `git2`) untuk HEAD, 3 commit terakhir, dan jumlah berkas berubah.
 
 ## Build (tanpa MSVC, tanpa admin)
 
@@ -85,14 +89,14 @@ Aturan yang wajib sama: format baris entri, ambang sesi aktif 6 jam, TTL klaim 6
 python rust\vaultd\parity.py       # linter: vault_lint.py vs vaultd
 python rust\vaultd\parity_bus.py   # bus: vault_bus.py vs vaultctl
 python rust\vaultd\probe_tahap4.py # riwayat + pindai berkala + WebSocket di vault sementara
+python rust\vaultd\probe_tahap5.py # GUI "/" + /api/panel (skor, bus, kepatuhan, utang, git)
 ```
 
-Ketiganya keluar dengan kode 1 kalau ada selisih/kegagalan. Hasil terakhir: linter `PARITAS: LULUS` (693 note, link mati 80 target / 80 rujukan, yatim 20), bus `PARITAS BUS: LULUS`, tahap 4 `PROBE TAHAP 4: LULUS`.
+Semuanya keluar dengan kode 1 kalau ada selisih/kegagalan. Hasil terakhir: linter `PARITAS: LULUS` (693 note, link mati 80 target / 80 rujukan, yatim 20), bus `PARITAS BUS: LULUS`, tahap 4 `PROBE TAHAP 4: LULUS`, tahap 5 `PROBE TAHAP 5: LULUS`.
 
 ## Belum ada (tahap berikutnya)
 
 - skor pengaruh di `vaultctl` (bagian kedua tahap 3 - `vault_impact.py`)
-- web GUI 5 panel di `/` (tahap 5)
 - autostart Task Scheduler + tagihan kepatuhan ke Discord (tahap 6)
 - opsional, kalau perlu: watcher berkas (`notify`) untuk reaksi detik, dan SQLite kalau riwayat JSONL mulai butuh query gabungan
 

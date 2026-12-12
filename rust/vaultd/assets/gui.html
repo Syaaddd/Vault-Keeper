@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vault Monitor - AsistenObsidian</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 16px; background: #14161a; color: #e6e6e6;
+  font: 14px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+h1 { font-size: 16px; margin: 0 0 4px; }
+.top { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: baseline;
+  border-bottom: 1px solid #2a2e36; padding-bottom: 10px; margin-bottom: 14px; }
+.top span { color: #9aa4b2; }
+.top b { color: #e6e6e6; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #b93a3a; }
+.dot.on { background: #35b06a; }
+button { background: #232833; color: #e6e6e6; border: 1px solid #39404d;
+  border-radius: 6px; padding: 5px 10px; font: inherit; cursor: pointer; }
+button:hover { background: #2c323f; }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); }
+.card { background: #1a1d23; border: 1px solid #2a2e36; border-radius: 8px; padding: 12px 14px; }
+.card h2 { font-size: 13px; margin: 0 0 10px; color: #9aa4b2; letter-spacing: .4px; text-transform: uppercase; }
+.big { font-size: 30px; font-weight: 700; }
+.naik { color: #35b06a; } .turun { color: #d05555; } .datar { color: #9aa4b2; }
+.bars { display: flex; align-items: flex-end; gap: 3px; height: 44px; margin: 8px 0 4px; }
+.bars i { flex: 1; background: #3a6ea5; border-radius: 2px 2px 0 0; min-height: 2px; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { padding: 3px 0; border-bottom: 1px solid #232733; word-break: break-word; }
+li:last-child { border-bottom: 0; }
+.mut { color: #8a93a0; }
+.warn { color: #d8a33a; }
+.bad { color: #d05555; }
+.ok { color: #35b06a; }
+.kv { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; }
+.hint { color: #6f7887; font-size: 12px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Vault Monitor</h1>
+  <span>vault <b id="vault">-</b></span>
+  <span>uptime <b id="uptime">-</b></span>
+  <span>pindai <b id="scan">-</b> ms</span>
+  <span>klien WS <b id="wsn">-</b></span>
+  <span><i class="dot" id="dot"></i> <b id="wss">WS mati</b></span>
+  <button id="btn">Pindai ulang</button>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>1. Skor sesi dan tren</h2>
+    <div id="skor" class="big">-</div>
+    <div id="skorarah" class="mut">-</div>
+    <div class="bars" id="bars"></div>
+    <ul id="skorlist"></ul>
+  </div>
+
+  <div class="card">
+    <h2>2. Bus sesi, klaim, serah-terima</h2>
+    <div id="busaktif"></div>
+    <div id="busklaim" style="margin-top:8px"></div>
+    <div class="mut" style="margin-top:8px">8 entri terakhir</div>
+    <ul id="busentri"></ul>
+  </div>
+
+  <div class="card">
+    <h2>3. Kepatuhan agent (proksi)</h2>
+    <div class="mut">Aktivitas 24 jam terakhir dari bus</div>
+    <ul id="patuh"></ul>
+  </div>
+
+  <div class="card">
+    <h2>4. Utang vault</h2>
+    <div id="utang"></div>
+    <div class="mut" style="margin-top:8px">Calon link baru (paling sering dirujuk)</div>
+    <ul id="calon"></ul>
+  </div>
+
+  <div class="card">
+    <h2>5. Commit dan HEAD</h2>
+    <div id="git"></div>
+    <div class="mut" style="margin-top:8px">Commit terakhir</div>
+    <ul id="gitlog"></ul>
+  </div>
+</div>
+
+<div class="hint" id="jejak">memuat...</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+let ws;
+function hubung() {
+  ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
+  ws.onopen = () => { $("dot").className = "dot on"; $("wss").textContent = "WS hidup"; };
+  ws.onmessage = () => { muat(); };
+  ws.onclose = () => { $("dot").className = "dot"; $("wss").textContent = "WS mati"; setTimeout(hubung, 3000); };
+}
+async function muat() {
+  let d;
+  try {
+    d = await (await fetch("/api/panel")).json();
+  } catch (e) { $("jejak").textContent = "gagal ambil /api/panel: " + e; return; }
+
+  $("vault").textContent = d.health.vault;
+  $("uptime").textContent = Math.floor(d.health.uptime_s / 60) + " m";
+  $("scan").textContent = d.health.scan_ms;
+  $("wsn").textContent = d.health.clients_ws;
+
+  const s = d.skor;
+  $("skor").textContent = s.skor === null ? "-" : s.skor + "%";
+  if (s.arah === "naik") { $("skor").className = "big naik"; $("skorarah").textContent = "tren naik " + s.pertama + "% ke " + s.skor + "%"; }
+  else if (s.arah === "turun") { $("skor").className = "big turun"; $("skorarah").textContent = "tren turun " + s.pertama + "% ke " + s.skor + "%"; }
+  else { $("skor").className = "big datar"; $("skorarah").textContent = "datar " + s.skor + "% (" + s.jumlah + " laporan)"; }
+  $("bars").innerHTML = s.riwayat.map((r) => '<i style="height:' + Math.max(2, r.skor) + '%" title="' + esc(r.ts) + " - " + r.skor + '%"></i>').join("");
+  $("skorlist").innerHTML = s.riwayat.slice(-3).reverse().map((r) =>
+    "<li>" + esc(r.ts) + " <b>" + r.skor + "%</b> <span class='mut'>note " + r.note + ", link mati " + r.broken + ", yatim " + r.orphan + "</span></li>").join("") || "<li class='mut'>belum ada laporan</li>";
+
+  const b = d.bus;
+  $("busaktif").innerHTML = b.aktif.length
+    ? b.aktif.map((x) => "<div>" + esc(x) + "</div>").join("")
+    : "<div class='mut'>tidak ada sesi lain berjalan</div>";
+  $("busklaim").innerHTML = b.klaim.length
+    ? b.klaim.map((k) => "<div class='warn'>klaim: " + esc(k.path) + " - " + esc(k.profil) + " (sesi " + esc(k.sesi) + ")</div>").join("")
+    : "<div class='mut'>tidak ada klaim</div>";
+  $("busentri").innerHTML = b.entri.map((x) => "<li>" + esc(x) + "</li>").join("") || "<li class='mut'>kosong</li>";
+
+  $("patuh").innerHTML = b.patuh.length
+    ? b.patuh.map((p) => "<li><b>" + esc(p.profil) + "</b> <span class='mut'>buka " + p.buka + ", tutup " + p.tutup + "</span>"
+        + (p.belum_lapor ? " <span class='bad'>" + p.belum_lapor + " sesi belum lapor</span>" : " <span class='ok'>semua lapor</span>") + "</li>").join("")
+    : "<li class='mut'>tidak ada aktivitas bus 24 jam terakhir</li>";
+
+  const u = d.utang;
+  $("utang").innerHTML =
+    kv("Link mati", u.dead_targets + " target / " + u.dead_refs + " rujukan", u.dead_targets ? "warn" : "ok") +
+    kv("Note yatim", u.orphans, u.orphans ? "warn" : "ok") +
+    kv("Note", u.notes, "") +
+    kv("Ukuran", (u.bytes / 1048576).toFixed(1) + " MB", "");
+  $("calon").innerHTML = u.calon.map((c) => "<li>" + esc(c.target) + " <span class='mut'>" + c.refs + " rujukan</span></li>").join("")
+    || "<li class='mut'>tidak ada calon (ambang 5 rujukan)</li>";
+
+  const g = d.git;
+  $("git").innerHTML = kv("HEAD", g.head || "-", "") + kv("Berkas berubah", g.dirty, g.dirty ? "warn" : "ok");
+  $("gitlog").innerHTML = g.log.map((x) => "<li>" + esc(x) + "</li>").join("") || "<li class='mut'>git tidak terbaca</li>";
+
+  $("jejak").textContent = "data " + d.health.scanned_at_teks + " - skor dan kepatuhan adalah proksi terukur, bukan uji kausal";
+}
+function kv(k, v, cls) {
+  return "<div class='kv'><span class='mut'>" + esc(k) + "</span><span class='" + cls + "'>" + esc(v) + "</span></div>";
+}
+$("btn").onclick = async () => { await fetch("/api/scan", { method: "POST" }); muat(); };
+muat();
+hubung();
+</script>
+</body>
+</html>

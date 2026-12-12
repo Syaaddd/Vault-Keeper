@@ -1,6 +1,7 @@
 // vaultd: layanan monitoring vault AsistenObsidian.
 // Tahap 1-2: pindai + paritas linter (parity.py). Tahap 4: riwayat JSONL, pindai berkala, WebSocket.
-// Endpoint: GET /api/health, GET /api/metrics, GET /api/history, POST /api/scan, GET /ws.
+// Tahap 5: GUI 5 panel di "/" + GET /api/panel (skor, bus, kepatuhan, utang vault, git).
+// Endpoint: GET /, GET /api/health, GET /api/metrics, GET /api/history, GET /api/panel, POST /api/scan, GET /ws.
 // Aturan link mati disamakan dengan vault_lint.py supaya angka bisa dibandingkan.
 
 use axum::{
@@ -12,7 +13,7 @@ use axum::{
     routing::{get, post},
     Json, Router,
 };
-use chrono::Local;
+use chrono::{Datelike, Local, NaiveDate};
 use once_cell::sync::Lazy;
 use regex::Regex;
 use serde::Serialize;
@@ -344,9 +345,11 @@ async fn main() {
     }
 
     let router = Router::new()
+        .route("/", get(gui))
         .route("/api/health", get(health))
         .route("/api/metrics", get(metrics))
         .route("/api/history", get(history))
+        .route("/api/panel", get(panel))
         .route("/api/scan", post(rescan))
         .route("/ws", get(ws_upgrade))
         .with_state(app);
@@ -355,6 +358,249 @@ async fn main() {
     let listener = tokio::net::TcpListener::bind(&addr).await.expect("bind gagal");
     println!("vaultd: dengar di http://{addr}");
     axum::serve(listener, router).await.unwrap();
+}
+
+/// Ambil isi satu bagian pada halaman depan bus ("## <judul>") sebagai daftar poin.
+fn seksi(teks: &str, judul: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut masuk = false;
+    for ln in teks.lines() {
+        if let Some(h) = ln.strip_prefix("## ") {
+            masuk = h.starts_with(judul);
+            continue;
+        }
+        if masuk {
+            if let Some(t) = ln.trim().strip_prefix("- ") {
+                out.push(t.to_string());
+            }
+        }
+    }
+    out
+}
+
+const BULAN: [&str; 12] = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+/// Baris entri bus dipisah dengan " · ": waktu, identitas, sesi, (thread/chat), status, isi.
+/// Hasil: (profil, sesi, status, waktu "dd Mmm HH:MM").
+fn parse_entri(ln: &str) -> Option<(String, String, String, String)> {
+    let t = ln.trim().strip_prefix("- ")?.trim();
+    let mut it = t.split('·');
+    let waktu = it.next()?.trim().to_string();
+    let ident = it.next()?.trim().to_string();
+    let sesi = it.next()?.trim().trim_start_matches("sesi ").to_string();
+    let status = it
+        .filter_map(|x| x.trim().strip_prefix("status "))
+        .map(|s| s.trim().to_string())
+        .next()?;
+    let profil = ident.split('(').next().unwrap_or("").trim().to_string();
+    Some((profil, sesi, status, waktu))
+}
+
+fn waktu_entri(w: &str, tahun: i32) -> Option<chrono::NaiveDateTime> {
+    let p: Vec<&str> = w.split_whitespace().collect();
+    if p.len() != 3 {
+        return None;
+    }
+    let hari: u32 = p[0].parse().ok()?;
+    let bulan = BULAN.iter().position(|b| *b == p[1])? as u32 + 1;
+    let mut hm = p[2].split(':');
+    let jam: u32 = hm.next()?.parse().ok()?;
+    let menit: u32 = hm.next()?.parse().ok()?;
+    NaiveDate::from_ymd_opt(tahun, bulan, hari)?.and_hms_opt(jam, menit, 0)
+}
+
+/// Kepatuhan (proksi): dari bus + arsip bulan berjalan, hitung per profil 24 jam terakhir
+/// berapa sesi buka, berapa tutup, dan berapa sesi yang buka tanpa penutup.
+fn kepatuhan(vault: &Path) -> Vec<serde_json::Value> {
+    let mut baris: Vec<String> = Vec::new();
+    if let Ok(t) = std::fs::read_to_string(vault.join("04-Sistem").join("Bus Sesi Agent.md")) {
+        baris.extend(t.lines().map(str::to_string));
+    }
+    if let Ok(dir) = std::fs::read_dir(vault.join("04-Sistem").join("data")) {
+        for e in dir.filter_map(Result::ok) {
+            let n = e.file_name().to_string_lossy().to_lowercase();
+            if n.starts_with("bus-sesi-agent") && n.ends_with(".md") {
+                if let Ok(t) = std::fs::read_to_string(e.path()) {
+                    baris.extend(t.lines().map(str::to_string));
+                }
+            }
+        }
+    }
+    let tahun = Local::now().year();
+    let batas = Local::now().naive_local() - chrono::Duration::hours(24);
+    let mut per: HashMap<String, (usize, usize)> = HashMap::new();
+    let mut sesi_buka: HashMap<String, String> = HashMap::new();
+    let mut sesi_tutup: HashSet<String> = HashSet::new();
+    for ln in &baris {
+        let Some((profil, sesi, status, w)) = parse_entri(ln) else { continue };
+        let Some(t) = waktu_entri(&w, tahun) else { continue };
+        if t < batas {
+            continue;
+        }
+        let e = per.entry(profil.clone()).or_insert((0, 0));
+        if status == "buka" {
+            e.0 += 1;
+            sesi_buka.insert(sesi, profil);
+        } else {
+            e.1 += 1;
+            sesi_tutup.insert(sesi);
+        }
+    }
+    let mut belum: HashMap<String, usize> = HashMap::new();
+    for (sesi, profil) in &sesi_buka {
+        if !sesi_tutup.contains(sesi) {
+            *belum.entry(profil.clone()).or_insert(0) += 1;
+        }
+    }
+    let mut out: Vec<serde_json::Value> = per
+        .iter()
+        .map(|(p, (b, t))| {
+            serde_json::json!({
+                "profil": p,
+                "buka": b,
+                "tutup": t,
+                "belum_lapor": belum.get(p).copied().unwrap_or(0),
+            })
+        })
+        .collect();
+    out.sort_by(|a, b| b["tutup"].as_u64().cmp(&a["tutup"].as_u64()));
+    out
+}
+
+fn baca_klaim(vault: &Path) -> Vec<serde_json::Value> {
+    let p = vault.join("04-Sistem").join("bus_klaim.json");
+    let Ok(teks) = std::fs::read_to_string(&p) else { return Vec::new() };
+    let Ok(v) = serde_json::from_str::<serde_json::Value>(&teks) else { return Vec::new() };
+    let Some(map) = v.as_object() else { return Vec::new() };
+    map.iter()
+        .map(|(path, info)| {
+            serde_json::json!({
+                "path": path,
+                "profil": info.get("profil").and_then(|x| x.as_str()).unwrap_or("?"),
+                "sesi": info.get("sesi").and_then(|x| x.as_str()).unwrap_or("?"),
+            })
+        })
+        .collect()
+}
+
+fn baca_bus(vault: &Path) -> serde_json::Value {
+    let teks = std::fs::read_to_string(vault.join("04-Sistem").join("Bus Sesi Agent.md"))
+        .unwrap_or_default();
+    let aktif: Vec<String> = seksi(&teks, "Sesi aktif")
+        .into_iter()
+        .filter(|l| !l.starts_with("tidak ada"))
+        .collect();
+    serde_json::json!({
+        "aktif": aktif,
+        "entri": seksi(&teks, "8 entri terakhir"),
+        "klaim": baca_klaim(vault),
+        "patuh": kepatuhan(vault),
+    })
+}
+
+/// Skor pengaruh sesi (vault_impact.py) + tren dari 12 laporan terakhir.
+fn baca_skor(vault: &Path) -> serde_json::Value {
+    let kosong = serde_json::json!({
+        "skor": serde_json::Value::Null, "jumlah": 0, "arah": "datar", "pertama": 0, "riwayat": []
+    });
+    let p = vault.join("04-Sistem").join("vault_impact_state.json");
+    let Ok(teks) = std::fs::read_to_string(&p) else { return kosong };
+    let Ok(v) = serde_json::from_str::<serde_json::Value>(&teks) else { return kosong };
+    let hist = v.get("history").and_then(|h| h.as_array()).cloned().unwrap_or_default();
+    let mulai = hist.len().saturating_sub(12);
+    let riwayat: Vec<serde_json::Value> = hist[mulai..]
+        .iter()
+        .map(|r| {
+            serde_json::json!({
+                "ts": r.get("ts").and_then(|x| x.as_str()).unwrap_or("").replace('T', " "),
+                "skor": r.get("skor").and_then(|x| x.as_i64()).unwrap_or(0),
+                "note": r.get("note").and_then(|x| x.as_i64()).unwrap_or(0),
+                "broken": r.get("broken").and_then(|x| x.as_i64()).unwrap_or(0),
+                "orphan": r.get("orphan").and_then(|x| x.as_i64()).unwrap_or(0),
+            })
+        })
+        .collect();
+    let skor = v.get("skor").and_then(|x| x.as_i64());
+    let pertama = riwayat.first().and_then(|r| r["skor"].as_i64()).unwrap_or(0);
+    let arah = match skor {
+        Some(s) if riwayat.len() > 1 && s > pertama => "naik",
+        Some(s) if riwayat.len() > 1 && s < pertama => "turun",
+        _ => "datar",
+    };
+    serde_json::json!({
+        "skor": skor,
+        "jumlah": hist.len(),
+        "arah": arah,
+        "pertama": pertama,
+        "riwayat": riwayat,
+    })
+}
+
+fn git_out(vault: &Path, args: &[&str]) -> Option<String> {
+    let out = std::process::Command::new("git")
+        .arg("-C")
+        .arg(vault)
+        .args(args)
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    Some(String::from_utf8_lossy(&out.stdout).to_string())
+}
+
+/// HEAD, 3 commit terakhir, dan jumlah berkas berubah (git dipanggil sebagai program, tanpa crate git2).
+fn baca_git(vault: &Path) -> serde_json::Value {
+    let head = git_out(vault, &["rev-parse", "--short", "HEAD"]).map(|s| s.trim().to_string());
+    let log: Vec<String> = git_out(vault, &["log", "-3", "--date=format:%d %b %H:%M", "--pretty=%h %ad %s"])
+        .map(|s| s.lines().map(str::to_string).collect())
+        .unwrap_or_default();
+    let dirty = git_out(vault, &["status", "--porcelain"])
+        .map(|s| s.lines().filter(|l| !l.trim().is_empty()).count())
+        .unwrap_or(0);
+    serde_json::json!({ "head": head, "log": log, "dirty": dirty })
+}
+
+async fn panel(State(app): State<Arc<App>>) -> Json<serde_json::Value> {
+    let s = app.state.read().unwrap().clone();
+    let waktu = chrono::DateTime::from_timestamp(s.scanned_at as i64, 0)
+        .map(|d| {
+            use chrono::TimeZone;
+            Local
+                .from_utc_datetime(&d.naive_utc())
+                .format("%d %b %H:%M:%S")
+                .to_string()
+        })
+        .unwrap_or_default();
+    Json(serde_json::json!({
+        "health": {
+            "vault": app.vault.display().to_string(),
+            "uptime_s": app.started.elapsed().as_secs(),
+            "clients_ws": app.tx.receiver_count(),
+            "scan_ms": s.scan_ms,
+            "scanned_at_teks": waktu,
+        },
+        "skor": baca_skor(&app.vault),
+        "bus": baca_bus(&app.vault),
+        "utang": {
+            "notes": s.notes,
+            "bytes": s.bytes,
+            "dead_targets": s.dead_targets,
+            "dead_refs": s.dead_refs,
+            "orphans": s.orphans,
+            "calon": s.calon,
+        },
+        "git": baca_git(&app.vault),
+    }))
+}
+
+async fn gui() -> impl IntoResponse {
+    (
+        [(axum::http::header::CONTENT_TYPE, "text/html; charset=utf-8")],
+        include_str!("../assets/gui.html"),
+    )
 }
 
 async fn health(State(app): State<Arc<App>>) -> Json<serde_json::Value> {
