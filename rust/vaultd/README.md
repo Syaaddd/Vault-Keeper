@@ -17,9 +17,13 @@ Aturan link mati sengaja identik dengan `vault_lint.py`: alias dan `#bagian` dib
 
 | Metode | Path | Isi |
 |--------|------|-----|
-| GET | `/api/health` | status, path vault, uptime, waktu pindai, jumlah note |
+| GET | `/api/health` | status, path vault, uptime, klien WebSocket, waktu pindai, jumlah note |
 | GET | `/api/metrics` | ringkasan + daftar `calon` dan `dead` (semua target mati) |
+| GET | `/api/history?n=100` | baris riwayat terakhir dari `04-Sistem/data/vaultd-history.jsonl` |
 | POST | `/api/scan` | pindai ulang, kembalikan jumlah note + durasi |
+| GET | `/ws` | WebSocket: snapshot saat connect, lalu dorongan baru tiap angka berubah |
+
+Riwayat ditulis sebagai JSONL (satu baris per perubahan angka), bukan SQLite: cukup untuk tren di GUI, tanpa dependensi native. Baris baru hanya ditambahkan kalau `notes`, `dead_targets`, `dead_refs`, `orphans`, atau `calon` berubah, jadi pindai berkala tiap 60 detik tidak membengkakkan berkas. `VAULTD_RESCAN_S` mengatur jeda pindai berkala (`0` = mati). Ini menggantikan watcher berkas; tambah crate `notify` kalau nanti perlu reaksi dalam hitungan detik.
 
 ## Build (tanpa MSVC, tanpa admin)
 
@@ -75,18 +79,28 @@ Vault dipilih dari env `OBSIDIAN_VAULT_PATH` (default `D:\obsidian\AsistenObsidi
 
 Aturan yang wajib sama: format baris entri, ambang sesi aktif 6 jam, TTL klaim 6 jam, urutan kunci `bus_klaim.json`, halaman depan `Bus Sesi Agent.md` berisi sesi aktif + klaim + 8 entri terakhir, dan berkas akhir baris CRLF (cmd/Notepad Windows).
 
-## Uji paritas
+## Uji
 
 ```
 python rust\vaultd\parity.py       # linter: vault_lint.py vs vaultd
 python rust\vaultd\parity_bus.py   # bus: vault_bus.py vs vaultctl
+python rust\vaultd\probe_tahap4.py # riwayat + pindai berkala + WebSocket di vault sementara
 ```
 
-Keduanya keluar dengan kode 1 kalau ada selisih. Hasil terakhir: linter `PARITAS: LULUS` (693 note, link mati 80 target / 80 rujukan, yatim 21), bus `PARITAS BUS: LULUS` (arsip, klaim, dan halaman depan sama setelah cap waktu dinormalkan).
+Ketiganya keluar dengan kode 1 kalau ada selisih/kegagalan. Hasil terakhir: linter `PARITAS: LULUS` (693 note, link mati 80 target / 80 rujukan, yatim 20), bus `PARITAS BUS: LULUS`, tahap 4 `PROBE TAHAP 4: LULUS`.
 
 ## Belum ada (tahap berikutnya)
 
 - skor pengaruh di `vaultctl` (bagian kedua tahap 3 - `vault_impact.py`)
-- SQLite riwayat + watcher berkas + WebSocket (tahap 4)
 - web GUI 5 panel di `/` (tahap 5)
 - autostart Task Scheduler + tagihan kepatuhan ke Discord (tahap 6)
+- opsional, kalau perlu: watcher berkas (`notify`) untuk reaksi detik, dan SQLite kalau riwayat JSONL mulai butuh query gabungan
+
+## Start / stop
+
+```
+rust\vaultd\start-vaultd.cmd   # hentikan instance lama, jalankan baru, tunggu /api/health, buka browser
+rust\vaultd\stop-vaultd.cmd    # taskkill vaultd.exe
+```
+
+Keluaran layanan masuk ke `%LOCALAPPDATA%\vaultd\vaultd.log`; kalau `/api/health` tidak menjawab dalam 20 detik, skrip mencetak isi log itu. Catatan: saat dipanggil dari bash/MSYS, jalankan lewat `powershell -Command "& '<path>\start-vaultd.cmd'"`, bukan `cmd /c` dengan path garis miring depan.

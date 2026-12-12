@@ -1,8 +1,18 @@
-// vaultd spike (tahap 1): layanan monitoring vault AsistenObsidian.
-// Endpoint: GET /api/health, GET /api/metrics, POST /api/scan.
-// Aturan link mati disamakan dengan vault_lint.py supaya angka bisa dibandingkan (uji paritas tahap 2).
+// vaultd: layanan monitoring vault AsistenObsidian.
+// Tahap 1-2: pindai + paritas linter (parity.py). Tahap 4: riwayat JSONL, pindai berkala, WebSocket.
+// Endpoint: GET /api/health, GET /api/metrics, GET /api/history, POST /api/scan, GET /ws.
+// Aturan link mati disamakan dengan vault_lint.py supaya angka bisa dibandingkan.
 
-use axum::{extract::State, routing::{get, post}, Json, Router};
+use axum::{
+    extract::{
+        ws::{Message, WebSocket, WebSocketUpgrade},
+        Query, State,
+    },
+    response::IntoResponse,
+    routing::{get, post},
+    Json, Router,
+};
+use chrono::Local;
 use once_cell::sync::Lazy;
 use regex::Regex;
 use serde::Serialize;
@@ -10,8 +20,9 @@ use std::{
     collections::{HashMap, HashSet},
     path::{Path, PathBuf},
     sync::{Arc, RwLock},
-    time::{Instant, SystemTime, UNIX_EPOCH},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
+use tokio::sync::broadcast;
 use walkdir::WalkDir;
 
 static WIKILINK: Lazy<Regex> = Lazy::new(|| Regex::new(r"\[\[([^\]\n]+)\]\]").unwrap());
@@ -47,6 +58,7 @@ struct App {
     vault: PathBuf,
     started: Instant,
     state: Arc<RwLock<Snapshot>>,
+    tx: broadcast::Sender<String>,
 }
 
 #[derive(Serialize, Clone, Default)]
@@ -66,6 +78,83 @@ struct Snapshot {
 struct DeadTarget {
     target: String,
     refs: usize,
+}
+
+/// Satu baris riwayat. `ponytail:` dipakai berkas JSONL, bukan SQLite - cukup untuk tren dan
+/// grafik di GUI, tanpa dependensi native. Ganti ke SQLite kalau sudah butuh query gabungan.
+#[derive(Serialize, serde::Deserialize, Clone)]
+struct HistoryRow {
+    ts: String,
+    notes: usize,
+    bytes: u64,
+    dead_targets: usize,
+    dead_refs: usize,
+    orphans: usize,
+    calon: usize,
+    scan_ms: u128,
+}
+
+fn history_path(vault: &Path) -> PathBuf {
+    vault.join("04-Sistem").join("data").join("vaultd-history.jsonl")
+}
+
+fn baris_history(v: &Snapshot) -> HistoryRow {
+    HistoryRow {
+        ts: Local::now().format("%Y-%m-%d %H:%M:%S").to_string(),
+        notes: v.notes,
+        bytes: v.bytes,
+        dead_targets: v.dead_targets,
+        dead_refs: v.dead_refs,
+        orphans: v.orphans,
+        calon: v.calon.len(),
+        scan_ms: v.scan_ms,
+    }
+}
+
+fn baris_terakhir(vault: &Path) -> Option<HistoryRow> {
+    let teks = std::fs::read_to_string(history_path(vault)).ok()?;
+    let baris = teks.lines().filter(|l| !l.trim().is_empty()).last()?;
+    serde_json::from_str(baris).ok()
+}
+
+/// Tambah baris riwayat hanya kalau angka intinya berubah, supaya berkas tidak membengkak
+/// oleh pindai berkala yang hasilnya sama. `true` = ada baris baru (layak disiarkan).
+fn catat_history(vault: &Path, v: &Snapshot) -> bool {
+    let baru = baris_history(v);
+    if let Some(lama) = baris_terakhir(vault) {
+        if lama.notes == baru.notes
+            && lama.dead_targets == baru.dead_targets
+            && lama.dead_refs == baru.dead_refs
+            && lama.orphans == baru.orphans
+            && lama.calon == baru.calon
+        {
+            return false;
+        }
+    }
+    let p = history_path(vault);
+    if let Some(dir) = p.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    if let Ok(mut fh) = std::fs::OpenOptions::new().append(true).create(true).open(&p) {
+        use std::io::Write;
+        let _ = writeln!(fh, "{}", serde_json::to_string(&baru).unwrap_or_default());
+        return true;
+    }
+    false
+}
+
+fn baca_history(vault: &Path, n: usize) -> Vec<HistoryRow> {
+    let Ok(teks) = std::fs::read_to_string(history_path(vault)) else {
+        return Vec::new();
+    };
+    let mut rows: Vec<HistoryRow> = teks
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .filter_map(|l| serde_json::from_str(l).ok())
+        .collect();
+    let mulai = rows.len().saturating_sub(n);
+    rows.drain(..mulai);
+    rows
 }
 
 /// Satu kali jalan: (nama note huruf kecil, path) + nama berkas non-markdown (aset).
@@ -177,37 +266,92 @@ fn scan(vault: &Path) -> Snapshot {
     }
 }
 
-#[tokio::main]
-async fn main() {
-    let vault = std::env::args()
-        .skip(1)
+/// Pindai, simpan ke memori, catat riwayat kalau berubah, siarkan ke klien WebSocket.
+fn pindai_dan_simpan(app: &App) -> Snapshot {
+    let fresh = scan(&app.vault);
+    let baru = catat_history(&app.vault, &fresh);
+    let pesan = serde_json::to_string(&fresh).unwrap_or_default();
+    *app.state.write().unwrap() = fresh.clone();
+    if baru {
+        let _ = app.tx.send(pesan);
+    }
+    fresh
+}
+
+struct Args {
+    vault: PathBuf,
+    port: u16,
+    rescan_s: u64,
+    dump: bool,
+}
+
+fn args() -> Args {
+    let argv: Vec<String> = std::env::args().skip(1).collect();
+    let vault = argv
+        .iter()
         .find(|a| !a.starts_with("--"))
+        .cloned()
         .or_else(|| std::env::var("VAULT_PATH").ok())
         .unwrap_or_else(|| "D:/obsidian/AsistenObsidian".to_string());
-    let port: u16 = std::env::var("VAULTD_PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(8787);
-    let vault = PathBuf::from(vault);
+    Args {
+        vault: PathBuf::from(vault),
+        port: std::env::var("VAULTD_PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(8787),
+        // 0 = matikan pindai berkala. `ponytail:` pindai berkala menggantikan watcher berkas;
+        // tambah crate notify kalau nanti perlu reaksi dalam hitungan detik.
+        rescan_s: std::env::var("VAULTD_RESCAN_S").ok().and_then(|p| p.parse().ok()).unwrap_or(60),
+        dump: argv.iter().any(|a| a == "--dump"),
+    }
+}
+
+#[tokio::main]
+async fn main() {
+    let a = args();
 
     // Mode uji paritas: cetak hasil pindai sebagai JSON lalu keluar (dibandingkan dengan vault_lint.py).
-    if std::env::args().any(|a| a == "--dump") {
-        let snap = scan(&vault);
-        println!("{}", serde_json::to_string_pretty(&snap).unwrap());
+    if a.dump {
+        println!("{}", serde_json::to_string_pretty(&scan(&a.vault)).unwrap());
         return;
     }
 
-    let snap = scan(&vault);
+    let (tx, _) = broadcast::channel::<String>(16);
+    let app = Arc::new(App {
+        vault: a.vault.clone(),
+        started: Instant::now(),
+        state: Arc::new(RwLock::new(Snapshot::default())),
+        tx,
+    });
+    let snap = pindai_dan_simpan(&app);
     println!(
         "vaultd: {} | {} note | {} link mati ({} rujukan) | pindai {} ms",
-        vault.display(), snap.notes, snap.dead_targets, snap.dead_refs, snap.scan_ms
+        a.vault.display(),
+        snap.notes,
+        snap.dead_targets,
+        snap.dead_refs,
+        snap.scan_ms
     );
 
-    let app = Arc::new(App { vault, started: Instant::now(), state: Arc::new(RwLock::new(snap)) });
+    if a.rescan_s > 0 {
+        let app2 = app.clone();
+        tokio::spawn(async move {
+            let mut tick = tokio::time::interval(Duration::from_secs(a.rescan_s));
+            tick.tick().await; // tick pertama langsung; buang
+            loop {
+                tick.tick().await;
+                pindai_dan_simpan(&app2);
+            }
+        });
+        println!("vaultd: pindai berkala tiap {} s, riwayat {}", a.rescan_s, history_path(&a.vault).display());
+    }
+
     let router = Router::new()
         .route("/api/health", get(health))
         .route("/api/metrics", get(metrics))
+        .route("/api/history", get(history))
         .route("/api/scan", post(rescan))
+        .route("/ws", get(ws_upgrade))
         .with_state(app);
 
-    let addr = format!("127.0.0.1:{port}");
+    let addr = format!("127.0.0.1:{}", a.port);
     let listener = tokio::net::TcpListener::bind(&addr).await.expect("bind gagal");
     println!("vaultd: dengar di http://{addr}");
     axum::serve(listener, router).await.unwrap();
@@ -219,6 +363,7 @@ async fn health(State(app): State<Arc<App>>) -> Json<serde_json::Value> {
         "status": "ok",
         "vault": app.vault.display().to_string(),
         "uptime_s": app.started.elapsed().as_secs(),
+        "clients_ws": app.tx.receiver_count(),
         "notes": s.notes,
         "scanned_at": s.scanned_at,
         "scan_ms": s.scan_ms,
@@ -230,9 +375,44 @@ async fn metrics(State(app): State<Arc<App>>) -> Json<Snapshot> {
 }
 
 async fn rescan(State(app): State<Arc<App>>) -> Json<serde_json::Value> {
-    let fresh = scan(&app.vault);
-    let notes = fresh.notes;
-    let ms = fresh.scan_ms;
-    *app.state.write().unwrap() = fresh;
-    Json(serde_json::json!({ "ok": true, "notes": notes, "scan_ms": ms }))
+    let fresh = pindai_dan_simpan(&app);
+    Json(serde_json::json!({ "ok": true, "notes": fresh.notes, "scan_ms": fresh.scan_ms }))
+}
+
+#[derive(serde::Deserialize)]
+struct HistQuery {
+    n: Option<usize>,
+}
+
+async fn history(State(app): State<Arc<App>>, Query(q): Query<HistQuery>) -> Json<serde_json::Value> {
+    let rows = baca_history(&app.vault, q.n.unwrap_or(100));
+    Json(serde_json::json!({ "count": rows.len(), "rows": rows }))
+}
+
+async fn ws_upgrade(State(app): State<Arc<App>>, ws: WebSocketUpgrade) -> impl IntoResponse {
+    ws.on_upgrade(move |socket| ws_loop(socket, app))
+}
+
+async fn ws_loop(mut socket: WebSocket, app: Arc<App>) {
+    let mut rx = app.tx.subscribe();
+    let awal = serde_json::to_string(&*app.state.read().unwrap()).unwrap_or_default();
+    if socket.send(Message::Text(awal.into())).await.is_err() {
+        return;
+    }
+    loop {
+        tokio::select! {
+            pesan = rx.recv() => match pesan {
+                Ok(t) => {
+                    if socket.send(Message::Text(t.into())).await.is_err() {
+                        break;
+                    }
+                }
+                Err(_) => break,
+            },
+            masuk = socket.recv() => match masuk {
+                Some(Ok(Message::Close(_))) | None | Some(Err(_)) => break,
+                _ => {}
+            },
+        }
+    }
 }
