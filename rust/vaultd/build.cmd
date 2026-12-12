@@ -1,6 +1,6 @@
 @echo off
-REM Build vaultd (host gnu tanpa MSVC/admin, linker winlibs GCC).
-REM Hasil: D:\tools\target\release\vaultd.exe
+REM Build vaultd + vaultctl (host gnu tanpa MSVC/admin, linker winlibs GCC).
+REM Hasil: D:\tools\target\release\vaultd.exe dan vaultctl.exe
 
 set RUSTUP_HOME=D:\tools\rustup
 set CARGO_HOME=D:\tools\cargo

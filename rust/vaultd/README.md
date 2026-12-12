@@ -1,6 +1,8 @@
-# vaultd - layanan monitoring vault (Rust)
+# vaultd + vaultctl - layanan monitoring vault (Rust)
 
-Satu biner yang hidup terus, membaca vault `D:\obsidian\AsistenObsidian`, menyimpan hasil pindai di memori, dan menyajikan JSON untuk GUI/website monitoring. Tahap 1-2 selesai: pemindaian + paritas aturan linter dengan `vault_lint.py` sudah lulus.
+Satu biner yang hidup terus, membaca vault `D:\obsidian\AsistenObsidian`, menyimpan hasil pindai di memori, dan menyajikan JSON untuk GUI/website monitoring. Tahap 1-3 selesai: pemindaian + paritas aturan linter, plus `vaultctl` untuk bus sesi yang menulis berkas identik dengan `vault_bus.py`.
+
+Isi folder: `vaultd` (layanan HTTP), `vaultctl` (CLI bus sesi), `parity.py` (linter vs Rust), `parity_bus.py` (bus vs Rust), `build.cmd`, `start-vaultd.cmd`.
 
 ## Cara kerja
 
@@ -56,9 +58,35 @@ python rust\vaultd\parity.py
 
 Keluaran terakhir pada vault 693 note: note 693 = 693, link mati 80 target / 80 rujukan = sama, yatim 21 = 21, `PARITAS: LULUS`.
 
+## vaultctl - bus sesi dari CLI
+
+Port Rust dari `scripts/vault_bus.py`. Menulis berkas yang sama di vault, jadi kedua skrip bisa dipakai bergantian.
+
+```
+D:\tools\target\release\vaultctl.exe open --note "tujuan sesi"
+D:\tools\target\release\vaultctl.exe read -n 8 [--untuk <profil>] [--json]
+D:\tools\target\release\vaultctl.exe claim "03-Referensi/x.md"     # keluar 2 kalau bentrok
+D:\tools\target\release\vaultctl.exe release "03-Referensi/x.md" [--paksa]
+D:\tools\target\release\vaultctl.exe close --note "hasil" [--skor 80] [--notes 3] [--untuk <profil>]
+D:\tools\target\release\vaultctl.exe selftest
+```
+
+Vault dipilih dari env `OBSIDIAN_VAULT_PATH` (default `D:\obsidian\AsistenObsidian`) atau `--vault <path>`. Identitas sesi dibaca dari env Hermes (`HERMES_SESSION_PROFILE`, `HERMES_SESSION_ACTOR_NAME`, `HERMES_SESSION_ID`, `HERMES_SESSION_CHAT_NAME`, `HERMES_SESSION_CHAT_TYPE`), sama seperti versi Python.
+
+Aturan yang wajib sama: format baris entri, ambang sesi aktif 6 jam, TTL klaim 6 jam, urutan kunci `bus_klaim.json`, halaman depan `Bus Sesi Agent.md` berisi sesi aktif + klaim + 8 entri terakhir, dan berkas akhir baris CRLF (cmd/Notepad Windows).
+
+## Uji paritas
+
+```
+python rust\vaultd\parity.py       # linter: vault_lint.py vs vaultd
+python rust\vaultd\parity_bus.py   # bus: vault_bus.py vs vaultctl
+```
+
+Keduanya keluar dengan kode 1 kalau ada selisih. Hasil terakhir: linter `PARITAS: LULUS` (693 note, link mati 80 target / 80 rujukan, yatim 21), bus `PARITAS BUS: LULUS` (arsip, klaim, dan halaman depan sama setelah cap waktu dinormalkan).
+
 ## Belum ada (tahap berikutnya)
 
-- `vaultctl` untuk bus sesi + skor pengaruh (tahap 3)
+- skor pengaruh di `vaultctl` (bagian kedua tahap 3 - `vault_impact.py`)
 - SQLite riwayat + watcher berkas + WebSocket (tahap 4)
 - web GUI 5 panel di `/` (tahap 5)
 - autostart Task Scheduler + tagihan kepatuhan ke Discord (tahap 6)
