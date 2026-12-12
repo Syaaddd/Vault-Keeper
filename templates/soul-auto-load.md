@@ -24,7 +24,7 @@ Sesi yang menyentuh vault `<VAULT>` atau memory kerja agent: load skill `vaultke
 | THINK | keputusan yang mengubah arah jadi note `Keputusan - <Topik>.md` |
 | WRITE | note ikut konvensi (blockquote, `## Terkait` >= 3, `Tags:`, tanpa em dash di nama file) |
 | RECAP | rekap masuk tempat yang sudah ditentukan, bukan gaya baru |
-| TIDY | `vault_lint.py --report --index` dijalankan, link mati/yatim dibereskan |
+| TIDY | `vault_lint.py --report --index` dijalankan, link mati/nirlink dibereskan |
 | LAPOR | `vault_impact.py --send` jalan sekali di akhir sesi, skor + entri bus |
 
 ## Kalau blok tidak berefek

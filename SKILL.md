@@ -65,7 +65,7 @@ Jangan bikin gaya keempat. Rekap kelompokkan sebagai: selesai, gagal/tertunda, k
 
 ## 5. TIDY - perawatan berkala
 
-`vault_lint.py --report` menulis ulang `04-Sistem/Vault Link Report.md` (link mati, pelanggaran konvensi wajib, sampah, note besar, note yatim) dan `--index` menyusun `INDEX - Vault.md`. Rapikan hanya yang muncul di laporan, jangan sapu ulang ratusan note sekaligus.
+`vault_lint.py --report` menulis ulang `04-Sistem/Vault Link Report.md` (link mati, pelanggaran konvensi wajib, sampah, note besar, note nirlink) dan `--index` menyusun `INDEX - Vault.md`. Rapikan hanya yang muncul di laporan, jangan sapu ulang ratusan note sekaligus.
 
 Cara pangkas index yang membengkak: pindahkan deskripsi panjang dari MOC ke `_Portal <Kategori>.md` di bawah heading `## Arsip Ringkasan MOC`, sisakan satu baris label di MOC. Verifikasi wajib setelah pangkas: jumlah wikilink di MOC sebelum == sesudah (di luar blok kode), dan setiap teks yang dipindah benar-benar ada di file tujuan.
 
@@ -73,7 +73,7 @@ Note besar (di atas sekitar 60 KB): pecah jadi note depan ringkas plus arsip `da
 
 Sweep link mati: resolusi berurutan - nama persis (case-insensitive) -> `_Portal <stem>` -> bentuk ternormalisasi -> satu-satunya kandidat berawalan sama (panjang kunci minimal 6). Jangan pakai pencocokan `contains` tanpa syarat tunggal: hasilnya sampah seperti `[[Security]]`. Sesudah sapu, jalankan linter lagi dan pastikan jumlah link mati turun dan tidak ada link baru rusak. Target yang benar-benar tidak ada = note belum ditulis: biarkan, cukup tercatat di `Vault Link Report.md`. Link mati **tidak dihapus** kecuali salah sintaks (contoh `[[...slug]]` dari kode Next.js) atau salah nama target. Target dengan >= 5 rujukan dicap "calon note baru" di `Vault Link Report.md` dan `INDEX - Vault.md` (ambang di `CALON_MIN`); itu daftar kerja tertinggi, tulis note-nya, jangan buang link-nya.
 
-Note yatim (tanpa backlink): tautkan dari portal folder lewat heading `## Catatan Belum Tertaut`, satu bullet per note. Jangan menambahkan heading itu ke note yang ditulis cron, portal, mirror skill, atau arsip `data/` - agent cron bisa menulis ulang file itu dan tautannya hilang.
+Note nirlink (tanpa backlink): tautkan dari portal folder lewat heading `## Catatan Belum Tertaut`, satu bullet per note. Jangan menambahkan heading itu ke note yang ditulis cron, portal, mirror skill, atau arsip `data/` - agent cron bisa menulis ulang file itu dan tautannya hilang.
 
 Nama portal folder kategori: folder `NN-Nama` punya portal `_Portal Nama.md` di dalamnya (angka dibuang). `_Portal 01-Proyek` tidak ada; itu kesalahan yang paling sering muncul saat menyapu link.
 
@@ -94,9 +94,9 @@ python "<skill>/scripts/vault_impact.py" --send --note "<apa yang dikerjakan ses
 Isi laporan sengaja rinci supaya bisa dianalisis, bukan cuma satu angka:
 
 - kepala: skor + arah dibanding laporan lalu, waktu, HEAD, jumlah note, profil + pemicu sesi, baris `--note`;
-- penilaian per butir: kesehatan vault 40 (wajib 0, sampah 0, link mati tidak naik, yatim tidak naik), efek kerja 40 (jumlah note berubah, bonus kalau >= 10 note, jejak `data/`), alur 20 (note Keputusan/Rekap disentuh, index + report segar);
-- angka vault sebelum -> sekarang: link mati target + rujukan, pelanggaran wajib, sampah, yatim, note besar, anjuran belum dipenuhi, total note;
-- blok kandidat kerja berikutnya: link mati paling sering dirujuk, note besar yang bisa dipecah, yatim teratas, daftar note yang berubah di sesi itu;
+- penilaian per butir: kesehatan vault 40 (wajib 0, sampah 0, link mati tidak naik, nirlink tidak naik), efek kerja 40 (jumlah note berubah, bonus kalau >= 10 note, jejak `data/`), alur 20 (note Keputusan/Rekap disentuh, index + report segar);
+- angka vault sebelum -> sekarang: link mati target + rujukan, pelanggaran wajib, sampah, nirlink, note besar, anjuran belum dipenuhi, total note;
+- blok kandidat kerja berikutnya: link mati paling sering dirujuk, note besar yang bisa dipecah, nirlink teratas, daftar note yang berubah di sesi itu;
 - tren sampai 5 laporan terakhir + arahnya.
 
 Pesan dipagu 1900 karakter (batas Discord); blok opsional dipotong dari yang paling kurang penting, rincian penuh selalu ada di `04-Sistem/vault_impact_state.json` (riwayat 10 laporan, lengkap dengan angka tiap laporan).
@@ -159,7 +159,7 @@ If the vault path is unknown, `terminal` is acceptable for resolving `OBSIDIAN_V
 ## Pitfalls (semua pernah kena)
 
 - **Path non-ASCII**: `patch`/`read_file` bisa gagal "Failed to read file" pada path berisi em dash walau filenya ada. Panggil `patch()` dari `execute_code` untuk path seperti itu. `search_files(target="files")` glob `*Case Study*` mengembalikan 0, sementara `*Case*` jalan.
-- **Rename note**: sapu semua `[[nama lama]]` di seluruh note DULU, baru `os.rename`. Wikilink berbasis nama file, jadi rename tanpa sapu link = note yatim.
+- **Rename note**: sapu semua `[[nama lama]]` di seluruh note DULU, baru `os.rename`. Wikilink berbasis nama file, jadi rename tanpa sapu link = note nirlink.
 - **Link mati**: cek target ada di daftar nama file aktual, termasuk underscore portal (`[[_Portal X]]`, bukan `[[Portal X]]`). Lewati blok kode saat memindai, kalau tidak contoh di dalam code block jadi false positive.
 - **`.obsidian/*.json`**: edit pakai `execute_code` + `json.dump()`, jangan `write_file`/`patch` (JSON satu baris bikin anchor patch tidak andal). Baca dulu supaya key lain tidak hilang.
 - **Teks panjang hasil generate**: assert tidak ada codepoint CJK/fullwidth dan assert sentinel yang mau disisipkan benar-benar masuk, sebelum `write_file`. Cek visual tidak cukup.

@@ -14,7 +14,7 @@ Versi: **2.8.3** (dulu bernama `obsidian`).
 | `templates/note-keputusan.md` | Template note keputusan (Konteks, Opsi, Keputusan, Alasan, Konsekuensi, Pembalik) |
 | `templates/rekap-mingguan.md` | Template rekap lintas proyek mingguan |
 | `templates/soul-auto-load.md` | Blok siap tempel di `SOUL.md` supaya skill ini dimuat tiap sesi + cara memeriksanya |
-| `scripts/vault_lint.py` | Linter vault (stdlib Python, tanpa dependensi): link mati, pelanggaran konvensi wajib, sampah, note besar, note yatim, aksara CJK nyasar |
+| `scripts/vault_lint.py` | Linter vault (stdlib Python, tanpa dependensi): link mati, pelanggaran konvensi wajib, sampah, note besar, note nirlink, aksara CJK nyasar |
 | `scripts/vault_health.py` | Pembungkus tipis untuk cron: jalankan linter, cetak ringkasan 4-5 baris |
 | `scripts/vault_impact.py` | Skor pengaruh skill rinci per sesi vault + kirim ke Discord lewat `hermes send` |
 | `scripts/vault_bus.py` | Bus sesi lintas agent dan lintas chat: status buka/tutup, id sesi, klaim note anti-bentrok, serah-terima `--untuk` |
@@ -51,7 +51,7 @@ Blok siap tempel, tabel efek tiap fase, dan daftar periksa kalau blok tidak bere
 python scripts/vault_lint.py --vault "D:/obsidian/AsistenObsidian" --report --index
 ```
 
-Opsi lain: `--list broken`, `--list konvensi`, `--list sampah`, `--list besar`, `--list yatim` (tanpa nilai = semua).
+Opsi lain: `--list broken`, `--list konvensi`, `--list sampah`, `--list besar`, `--list nirlink` (tanpa nilai = semua).
 
 Linter menulis dua berkas di vault: `04-Sistem/Vault Link Report.md` dan `04-Sistem/INDEX - Vault.md` (keduanya auto-generate, jangan diedit manual).
 
@@ -85,9 +85,9 @@ Sesudah kerja vault, hitung dan kirim skor pengaruh sesi:
 python scripts/vault_impact.py --send --note "<apa yang dikerjakan>"
 ```
 
-Laporannya rinci supaya bisa dianalisis: kepala (skor, arah dibanding laporan lalu, waktu, HEAD, jumlah note), penilaian per butir, angka vault sebelum -> sekarang, kandidat kerja berikutnya (link mati paling sering dirujuk, note besar, note yatim), dan tren sampai 5 laporan terakhir. Pesan dipagu 1900 karakter untuk batas Discord.
+Laporannya rinci supaya bisa dianalisis: kepala (skor, arah dibanding laporan lalu, waktu, HEAD, jumlah note), penilaian per butir, angka vault sebelum -> sekarang, kandidat kerja berikutnya (link mati paling sering dirujuk, note besar, note nirlink), dan tren sampai 5 laporan terakhir. Pesan dipagu 1900 karakter untuk batas Discord.
 
-Komponen skor: kesehatan vault 40 poin (pelanggaran wajib 0, sampah 0, link mati & note yatim tidak naik), efek kerja 40 poin (jumlah note berubah sejak laporan terakhir, termasuk jejak `data/`), alur 20 poin (note Keputusan/Rekap disentuh, index + report segar). State pembanding: `<vault>/04-Sistem/vault_impact_state.json` (riwayat 10 laporan). Target kirim diatur konstanta `CHANNEL` di dalam skrip.
+Komponen skor: kesehatan vault 40 poin (pelanggaran wajib 0, sampah 0, link mati & note nirlink tidak naik), efek kerja 40 poin (jumlah note berubah sejak laporan terakhir, termasuk jejak `data/`), alur 20 poin (note Keputusan/Rekap disentuh, index + report segar). State pembanding: `<vault>/04-Sistem/vault_impact_state.json` (riwayat 10 laporan). Target kirim diatur konstanta `CHANNEL` di dalam skrip.
 
 Skor itu proksi terukur, bukan uji kausal: yang dinilai keadaan vault dan jejak kerja, bukan klaim "skill bikin hasil lebih baik". Opsi lain: `--send-if-stale N` (kirim hanya kalau laporan terakhir lebih lama dari N jam, dipakai cron harian lewat wrapper `vault_impact_daily.py`), `--untuk <profil>` (tandai serah-terima di bus), `--no-bus` (matikan tulisan bus), `--selftest` (uji rumus skor).
 

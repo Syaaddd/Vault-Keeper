@@ -39,7 +39,7 @@ rs_broken = {d["target"].lower(): d["refs"] for d in rs["dead"]}
 
 print(f"note      python {len(notes):5d} | rust {rs['notes']:5d}")
 print(f"mati      python {len(py_broken):5d} target / {sum(py_broken.values()):3d} rujukan | rust {rs['dead_targets']:5d} target / {rs['dead_refs']:3d} rujukan")
-print(f"yatim     python {len(py_orphans):5d} | rust {rs['orphans']:5d}")
+print(f"nirlink     python {len(py_orphans):5d} | rust {rs['orphans']:5d}")
 print(f"pindai    rust {rs['scan_ms']} ms")
 
 bad = 0
@@ -52,7 +52,7 @@ if len(py_broken) != rs["dead_targets"] or sum(py_broken.values()) != rs["dead_r
     print(f"SELISIH link mati. hanya di python: {only_py[:5]} | hanya di rust: {only_rs[:5]}")
     bad = 1
 if len(py_orphans) != rs["orphans"]:
-    print(f"SELISIH yatim: {len(py_orphans) - rs['orphans']:+d}")
+    print(f"SELISIH nirlink: {len(py_orphans) - rs['orphans']:+d}")
     bad = 1
 
 print("PARITAS: " + ("GAGAL" if bad else "LULUS"))

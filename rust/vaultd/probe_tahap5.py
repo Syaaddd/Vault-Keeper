@@ -141,9 +141,9 @@ def main():
             gagal.append("kepatuhan default: buka %s tutup %s belum lapor %s (harus 2/1/1)"
                          % (d["buka"], d["tutup"], d["belum_lapor"]))
         u = p.get("utang", {})
-        # Bus Sesi Agent.md ikut terhitung note (bukan link, tidak ada link masuk) -> 4 note, 2 yatim.
+        # Bus Sesi Agent.md ikut terhitung note (bukan link, tidak ada link masuk) -> 4 note, 2 nirlink.
         if (u.get("notes"), u.get("dead_targets"), u.get("orphans")) != (4, 1, 2):
-            gagal.append("utang: notes %s link mati %s yatim %s (harus 4/1/2)"
+            gagal.append("utang: notes %s link mati %s nirlink %s (harus 4/1/2)"
                          % (u.get("notes"), u.get("dead_targets"), u.get("orphans")))
         g = p.get("git", {})
         if set(g.keys()) != {"head", "log", "dirty"}:

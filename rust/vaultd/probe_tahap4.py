@@ -110,7 +110,7 @@ def main():
             gagal.append("metrics link mati: %s target / %s rujukan (harus 1/1)"
                          % (m["dead_targets"], m["dead_refs"]))
         if m["orphans"] != 1:
-            gagal.append("metrics yatim: %s (harus 1, Catatan C)" % m["orphans"])
+            gagal.append("metrics nirlink: %s (harus 1, Catatan C)" % m["orphans"])
 
         s, rest = ws_connect("127.0.0.1", PORT)
         awal, rest = ws_read(s, rest)

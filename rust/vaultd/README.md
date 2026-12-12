@@ -7,7 +7,7 @@ Isi folder: `vaultd` (layanan HTTP), `vaultctl` (CLI bus sesi), `parity.py` (lin
 ## Cara kerja
 
 1. Saat start, `vaultd` memindai seluruh vault sekali (berkas `.md`, lewati `.obsidian`, `.git`, `.trash`, `cache`, `apikeys`).
-2. Hasilnya disimpan di memori: jumlah note, link mati per target + jumlah rujukan, yatim, daftar calon note baru.
+2. Hasilnya disimpan di memori: jumlah note, link mati per target + jumlah rujukan, nirlink, daftar calon note baru.
 3. HTTP melayani JSON dari memori, jadi permintaan berikutnya milidetik (bukan pindai ulang).
 4. `POST /api/scan` memaksa pindai ulang (dipakai setelah menulis note, atau nanti oleh watcher berkas di tahap 4).
 
@@ -64,7 +64,7 @@ Argumen pertama = path vault (default `D:\obsidian\AsistenObsidian`), `--dump` =
 python rust\vaultd\parity.py
 ```
 
-Keluaran terakhir pada vault 693 note: note 693 = 693, link mati 80 target / 80 rujukan = sama, yatim 21 = 21, `PARITAS: LULUS`.
+Keluaran terakhir pada vault 693 note: note 693 = 693, link mati 80 target / 80 rujukan = sama, nirlink 21 = 21, `PARITAS: LULUS`.
 
 ## vaultctl - bus sesi dari CLI
 
@@ -92,7 +92,7 @@ python rust\vaultd\probe_tahap4.py # riwayat + pindai berkala + WebSocket di vau
 python rust\vaultd\probe_tahap5.py # GUI "/" + /api/panel (skor, bus, kepatuhan, utang, git)
 ```
 
-Semuanya keluar dengan kode 1 kalau ada selisih/kegagalan. Hasil terakhir: linter `PARITAS: LULUS` (693 note, link mati 80 target / 80 rujukan, yatim 20), bus `PARITAS BUS: LULUS`, tahap 4 `PROBE TAHAP 4: LULUS`, tahap 5 `PROBE TAHAP 5: LULUS`.
+Semuanya keluar dengan kode 1 kalau ada selisih/kegagalan. Hasil terakhir: linter `PARITAS: LULUS` (693 note, link mati 80 target / 80 rujukan, nirlink 20), bus `PARITAS BUS: LULUS`, tahap 4 `PROBE TAHAP 4: LULUS`, tahap 5 `PROBE TAHAP 5: LULUS`.
 
 ## Belum ada (tahap berikutnya)
 

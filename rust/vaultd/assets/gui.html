@@ -116,7 +116,7 @@ async function muat() {
   else { $("skor").className = "big datar"; $("skorarah").textContent = "datar " + s.skor + "% (" + s.jumlah + " laporan)"; }
   $("bars").innerHTML = s.riwayat.map((r) => '<i style="height:' + Math.max(2, r.skor) + '%" title="' + esc(r.ts) + " - " + r.skor + '%"></i>').join("");
   $("skorlist").innerHTML = s.riwayat.slice(-3).reverse().map((r) =>
-    "<li>" + esc(r.ts) + " <b>" + r.skor + "%</b> <span class='mut'>note " + r.note + ", link mati " + r.broken + ", yatim " + r.orphan + "</span></li>").join("") || "<li class='mut'>belum ada laporan</li>";
+    "<li>" + esc(r.ts) + " <b>" + r.skor + "%</b> <span class='mut'>note " + r.note + ", link mati " + r.broken + ", nirlink " + r.orphan + "</span></li>").join("") || "<li class='mut'>belum ada laporan</li>";
 
   const b = d.bus;
   $("busaktif").innerHTML = b.aktif.length
@@ -135,7 +135,7 @@ async function muat() {
   const u = d.utang;
   $("utang").innerHTML =
     kv("Link mati", u.dead_targets + " target / " + u.dead_refs + " rujukan", u.dead_targets ? "warn" : "ok") +
-    kv("Note yatim", u.orphans, u.orphans ? "warn" : "ok") +
+    kv("Note nirlink", u.orphans, u.orphans ? "warn" : "ok") +
     kv("Note", u.notes, "") +
     kv("Ukuran", (u.bytes / 1048576).toFixed(1) + " MB", "");
   $("calon").innerHTML = u.calon.map((c) => "<li>" + esc(c.target) + " <span class='mut'>" + c.refs + " rujukan</span></li>").join("")

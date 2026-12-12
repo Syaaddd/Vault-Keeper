@@ -71,7 +71,7 @@ Seksi: Konteks, Opsi, Keputusan, Alasan, Konsekuensi, Pembalik, Terkait. Bagian 
 python "D:/obsidian/AsistenObsidian/04-Sistem/scripts/vault_lint.py" --vault "D:/obsidian/AsistenObsidian" [--report] [--index] [--list]
 ```
 
-- Keluaran default: ringkasan hitungan (note, link mati, pelanggaran wajib, sampah, note besar, yatim).
+- Keluaran default: ringkasan hitungan (note, link mati, pelanggaran wajib, sampah, note besar, nirlink).
 - `--report`: tulis ulang `04-Sistem/Vault Link Report.md`.
 - `--index`: tulis ulang `04-Sistem/INDEX - Vault.md`.
 - `--list`: cetak daftar temuan untuk dibaca.
@@ -92,7 +92,7 @@ Urutan resolusi: nama persis (case-insensitive) -> `_Portal <stem>` -> nama tern
 
 Sesudah sapu: jalankan `--report` lagi, link mati harus turun dan tidak ada link baru rusak. Target yang tidak ada di vault = note belum ditulis: biarkan, itu memang penanda TODO di index.
 
-## Portal dan note yatim
+## Portal dan note nirlink
 
 Folder kategori `NN-Nama` punya portal `_Portal Nama.md` (angka dibuang). Note tanpa backlink ditautkan dari portal folder lewat heading `## Catatan Belum Tertaut` (satu bullet per note); jangan menambah heading itu ke note yang ditulis cron, arsip `data/`, atau mirror skill.
 

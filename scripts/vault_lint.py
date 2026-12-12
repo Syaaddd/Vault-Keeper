@@ -296,7 +296,7 @@ def gen_report(report, big, notes):
     out.append("## Ringkasan")
     out.append(f"- Link mati: {len(report['broken'])} target ({sum(len(v) for v in report['broken'].values())} rujukan)")
     out.append(f"- Pelanggaran wajib: {len(wajib)} note (nama file, aksara CJK) | anjuran belum dipenuhi: {len(anjuran)} note")
-    out.append(f"- File sampah: {len(report['junk'])} | catatan besar (>60KB): {len(big)} | note yatim: {len(report['orphans'])}")
+    out.append(f"- File sampah: {len(report['junk'])} | catatan besar (>60KB): {len(big)} | note nirlink: {len(report['orphans'])}")
     out.append("")
     out.append("## Link mati")
     if report["broken"]:
@@ -330,7 +330,7 @@ def gen_report(report, big, notes):
     out.append("## Catatan besar (kandidat pecah ke data/)")
     emit(out, [f"- `{rel}` - {size // 1024}KB" for rel, size in sorted(big, key=lambda x: -x[1])]) if big else out.append("- tidak ada")
     out.append("")
-    out.append("## Catatan tanpa link masuk (yatim)")
+    out.append("## Catatan tanpa link masuk (nirlink)")
     emit(out, [f"- `{o}`" for o in sorted(report["orphans"])]) if report["orphans"] else out.append("- tidak ada")
     out.append("")
     out.append("## Terkait")
@@ -350,7 +350,7 @@ def main():
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--index", action="store_true")
     ap.add_argument("--list", nargs="?", const="all", default=None,
-                    help="broken | konvensi | sampah | besar | yatim (kosong = semua)")
+                    help="broken | konvensi | sampah | besar | nirlink (kosong = semua)")
     args = ap.parse_args()
 
     vault = vault_path(args.vault)
@@ -384,12 +384,12 @@ def main():
                 if any(i.startswith(WAJIB_PREFIX) for i in iss))
     print(f"vault: {vault}")
     print(f"note: {len(notes)} | link mati: {len(broken)} target | pelanggaran wajib: {wajib} note "
-          f"| sampah: {len(junk)} | besar: {len(big)} | yatim: {len(orphans)}")
+          f"| sampah: {len(junk)} | besar: {len(big)} | nirlink: {len(orphans)}")
     for label, data in (("broken", sorted(broken, key=lambda k: -len(broken[k]))),
                         ("konvensi", sorted(issues)),
                         ("sampah", sorted(junk)),
                         ("besar", [r for r, _ in sorted(big, key=lambda x: -x[1])]),
-                        ("yatim", sorted(orphans))):
+                        ("nirlink", sorted(orphans))):
         if args.list in (label, "all"):
             for d in data:
                 print("-", d)

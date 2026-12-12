@@ -42,7 +42,7 @@ def run_lint():
                        capture_output=True, text=True, errors="replace")
     out = r.stdout or ""
     m = re.search(r"note: (\d+) \| link mati: (\d+) target.*?pelanggaran wajib: (\d+) note.*?"
-                  r"sampah: (\d+) \| besar: (\d+) \| yatim: (\d+)", out)
+                  r"sampah: (\d+) \| besar: (\d+) \| nirlink: (\d+)", out)
     if not m:
         return None
     keys = ("note", "broken", "wajib", "junk", "big", "orphan")
@@ -50,7 +50,7 @@ def run_lint():
 
 
 def parse_report():
-    """Ambil butir rinci dari laporan linter: link mati teratas, note besar, yatim, anjuran."""
+    """Ambil butir rinci dari laporan linter: link mati teratas, note besar, nirlink, anjuran."""
     out = {"top": [], "big_notes": [], "orphans": [], "anjuran": 0, "refs": 0}
     if not os.path.exists(REPORT):
         return out
@@ -124,14 +124,14 @@ def score(m, prev, notes, touched_decision, index_fresh):
         "wajib_nol": 15 if m["wajib"] == 0 else 0,
         "sampah_nol": 10 if m["junk"] == 0 else 0,
         "link_mati_tidak_naik": 10 if m["broken"] <= prev.get("broken", m["broken"]) else 0,
-        "yatim_tidak_naik": 5 if m["orphan"] <= prev.get("orphan", m["orphan"]) else 0,
+        "nirlink_tidak_naik": 5 if m["orphan"] <= prev.get("orphan", m["orphan"]) else 0,
         "note_berubah": 20 if len(notes) >= 1 else 0,
         "note_berubah_banyak": 10 if len(notes) >= 10 else 0,
         "jejak_data": 10 if any("/data/" in f for f in notes) else 0,
         "keputusan_atau_rekap": 10 if touched_decision else 0,
         "index_report_segar": 10 if index_fresh else 0,
     }
-    health = pts["wajib_nol"] + pts["sampah_nol"] + pts["link_mati_tidak_naik"] + pts["yatim_tidak_naik"]
+    health = pts["wajib_nol"] + pts["sampah_nol"] + pts["link_mati_tidak_naik"] + pts["nirlink_tidak_naik"]
     effect = pts["note_berubah"] + pts["note_berubah_banyak"] + pts["jejak_data"]
     flow = pts["keputusan_atau_rekap"] + pts["index_report_segar"]
     return min(100, health + effect + flow), {"kesehatan": health, "efek": effect, "alur": flow,
@@ -166,7 +166,7 @@ def render(m, rp, prev, sc, det, head, notes, note=""):
     L.append("**Penilaian**")
     L.append(f"• Kesehatan vault **{det['kesehatan']}/40** — pelanggaran wajib 0 ({p['wajib_nol']}/15) · "
              f"sampah 0 ({p['sampah_nol']}/10) · link mati tidak naik ({p['link_mati_tidak_naik']}/10) · "
-             f"yatim tidak naik ({p['yatim_tidak_naik']}/5)")
+             f"nirlink tidak naik ({p['nirlink_tidak_naik']}/5)")
     bonus = f" + {p['note_berubah_banyak']} karena ≥10 note" if p["note_berubah_banyak"] else ""
     L.append(f"• Efek kerja **{det['efek']}/40** — {det['note_berubah']} note berubah sejak laporan terakhir "
              f"({p['note_berubah'] + p['note_berubah_banyak']}/30{bonus}) · jejak `data/` ({p['jejak_data']}/10)")
@@ -177,7 +177,7 @@ def render(m, rp, prev, sc, det, head, notes, note=""):
     L.append("**Angka vault** (laporan lalu → sekarang)")
     L.append(f"• link mati {prev_of('broken')}→{m['broken']} target ({m['broken_ref']} rujukan){tanda('broken')} · "
              f"pelanggaran wajib {prev_of('wajib')}→{m['wajib']} · sampah {prev_of('junk')}→{m['junk']}")
-    L.append(f"• yatim {prev_of('orphan')}→{m['orphan']}{tanda('orphan')} · note besar (>60KB) {prev_of('big')}→{m['big']} · "
+    L.append(f"• nirlink {prev_of('orphan')}→{m['orphan']}{tanda('orphan')} · note besar (>60KB) {prev_of('big')}→{m['big']} · "
              f"anjuran belum dipenuhi {prev.get('anjuran', rp['anjuran'])}→{rp['anjuran']} · total note {prev_of('note')}→{m['note']}")
 
     opsional = []
