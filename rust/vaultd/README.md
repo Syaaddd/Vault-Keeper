@@ -117,6 +117,19 @@ python scripts/vaultd_keepalive.py --verbose
 ```
 
 
+## Perawatan vault (fase TIDY)
+
+`scripts/sweep_links.py` menyapu link mati dengan urutan resolusi yang sama seperti aturan skill: nama persis (case-insensitive), `_Portal <stem>`, bentuk ternormalisasi, lalu satu-satunya kandidat berawalan sama (kunci minimal 6 aksara). Dry run sebagai bawaan; `--apply` menulis, `--unwrap` membuka wikilink salah sintaks jadi teks berkode. Perbaikan kurasi tangan (mis. `Nginx Reverse Proxy dan Load Balancer | Nginx Reverse Proxy dan Load Balancing`) ditulis di `04-Sistem/link_map.txt` dengan format `nama lama | nama baru`; entri yang note tujuannya tidak ada dilaporkan dan dilewati. Bagian `|alias`, `#bagian`, dan `^blok` di dalam wikilink dijaga; note hasil generate (`Vault Link Report.md`, `INDEX - Vault.md`) tidak disentuh.
+
+```
+python scripts/sweep_links.py            # usul perubahan
+python scripts/sweep_links.py --apply    # tulis
+python scripts/sweep_links.py --selftest
+python scripts/vault_lint.py --report --index   # sesudah sapu, angka harus turun
+```
+
+Hasil run 13 Des 2026: link mati 80 -> 66 target (11 perbaikan nama, sisanya target yang memang belum ditulis dan sengaja dibiarkan), nirlink 20 -> 17 lewat portal `06-Memory/_Portal Memory.md`; paritas Rust tetap LULUS (694 note, 66/66, 17 nirlink).
+
 ## Start / stop
 
 ```
