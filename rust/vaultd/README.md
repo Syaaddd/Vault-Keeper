@@ -90,6 +90,8 @@ python rust\vaultd\parity.py       # linter: vault_lint.py vs vaultd
 python rust\vaultd\parity_bus.py   # bus: vault_bus.py vs vaultctl
 python rust\vaultd\probe_tahap4.py # riwayat + pindai berkala + WebSocket di vault sementara
 python rust\vaultd\probe_tahap5.py # GUI "/" + /api/panel (skor, bus, kepatuhan, utang, git)
+python scripts\vault_tagihan.py --selftest   # format pesan tagihan (tanpa kirim)
+python scripts\vaultd_keepalive.py --selftest
 ```
 
 Semuanya keluar dengan kode 1 kalau ada selisih/kegagalan. Hasil terakhir: linter `PARITAS: LULUS` (693 note, link mati 80 target / 80 rujukan, nirlink 20), bus `PARITAS BUS: LULUS`, tahap 4 `PROBE TAHAP 4: LULUS`, tahap 5 `PROBE TAHAP 5: LULUS`.
@@ -97,8 +99,23 @@ Semuanya keluar dengan kode 1 kalau ada selisih/kegagalan. Hasil terakhir: linte
 ## Belum ada (tahap berikutnya)
 
 - skor pengaruh di `vaultctl` (bagian kedua tahap 3 - `vault_impact.py`)
-- autostart Task Scheduler + tagihan kepatuhan ke Discord (tahap 6)
 - opsional, kalau perlu: watcher berkas (`notify`) untuk reaksi detik, dan SQLite kalau riwayat JSONL mulai butuh query gabungan
+
+## Hidup sendiri, pengawas, dan tagihan harian
+
+Tiga lapis supaya layanan benar-benar dipakai, bukan cuma ada:
+
+1. **Autostart saat logon.** `install-autostart-vaultd.cmd` memasang task Task Scheduler `vaultd autostart` (pemicu ONLOGON, `/RL LIMITED`); skrip meminta elevasi UAC sendiri, jadi dobel-klik saja. Alternatif tanpa admin: salin `autostart-vaultd.cmd` ke folder Startup (`%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\`). Hapus task: `schtasks /Delete /TN "vaultd autostart" /F`. Pemasangan ini **manual** karena proses agent tidak bisa menulis ke folder Startup maupun registry, dan `schtasks.exe` butuh admin.
+2. **Pengawas.** `scripts/vaultd_keepalive.py` dipanggil cron Hermes `no_agent` job `76f58c2959f7` tiap 30 menit: kalau `/api/health` tidak menjawab, ia menjalankan `start-vaultd.cmd` lalu menunggu 20 detik. Diam saat sehat (stdout kosong = tidak ada kiriman), jadi tidak ada kebisingan; keluar 1 kalau layanan tetap mati. `--verbose` untuk memaksa cetak status.
+3. **Tagihan kepatuhan harian.** `scripts/vault_tagihan.py` (cron `no_agent` job `ceebb3192897`, tiap hari 21:15, kirim ke `discord:1575174326922248344`) menyusun satu pesan dari `GET /api/panel`: status layanan, bus 24 jam per profil, profil yang belum menyapa bus (roster 7 hari dari arsip bus), utang vault, skor pengaruh terakhir, HEAD commit. Kalau layanan mati, angkanya diambil dari `vault_lint.py` langsung dan pesan dibuka dengan peringatan `vaultd MATI`. Skrip tidak mengirim sendiri; kontraknya cuma mencetak pesan (`--json` untuk ringkas data, `--selftest` untuk cek format).
+
+Pakai dari bash:
+
+```
+python scripts/vault_tagihan.py            # cetak tagihan
+python scripts/vaultd_keepalive.py --verbose
+```
+
 
 ## Start / stop
 

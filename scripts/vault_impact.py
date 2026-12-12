@@ -193,7 +193,7 @@ def render(m, rp, prev, sc, det, head, notes, note=""):
             blok.append(f"• … dan {len(notes) - 8} lain")
         opsional.append(blok)
     if rp["orphans"]:
-        opsional.append(["", f"**Yatim teratas** ({m['orphan']} total)"] +
+        opsional.append(["", f"**Nirlink teratas** ({m['orphan']} total)"] +
                         [f"• `{path}`" for path in rp["orphans"][:4]])
 
     catatan_len = len(L)  # penanda: semua setelah indeks ini = buntut (tren + catatan)
