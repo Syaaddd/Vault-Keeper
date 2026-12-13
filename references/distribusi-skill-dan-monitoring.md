@@ -34,6 +34,12 @@ SOUL.md memang ikut masuk system prompt: `grep <string-khas> profiles/<nama>/ses
 
 Skill yang dimuat bot lain tidak selalu menyentuh vault: kerja plugin/research memang tidak memicu fase vault. Kalau user mengharapkan bot itu ikut mencatat ke vault, lebarkan pemicunya di `SOUL.md`, jangan menambah skill kedua.
 
+### Path di blok SOUL wajib menunjuk folder profil itu sendiri
+
+Blok di atas memakai placeholder `<skills>` dan `scripts/` supaya ringkas. Kalau ditempel apa adanya, perintahnya gagal: `<skills>` literal tidak dikenali shell, dan `scripts/vault_bus.py` relatif cuma jalan kalau kebetulan direktori kerja pas. Ganti keduanya jadi path absolut folder skills profil itu, contoh `python "C:/Users/<user>/AppData/Local/hermes/profiles/<nama>/skills/note-taking/vaultkeeper/scripts/vault_bus.py" --open --note "<tujuan>"`.
+
+Jebakan yang lebih senyap: profil yang pernah diganti nama masih menyimpan nama lama di dalam blok SOUL, jadi path-nya menunjuk folder yang tidak ada. Bot tetap menjawab di chat, tapi bus tidak pernah terisi dan skor pengaruh tidak pernah terkirim, sehingga kelihatan seperti "bot tidak pakai skill ini padahal sedang jalan". Uji dengan menjalankan perintahnya apa adanya, bukan dengan melihat ada-tidaknya berkas: `python "<path>" --read` harus keluar kode 0. Ulangi uji yang sama untuk tiap profil sesudah rename atau pindah salinan skill.
+
 ## 3. Buktikan bot benar memakai skill
 
 Jangan percaya klaim bot. Tiga bukti, dipakai berurutan:
