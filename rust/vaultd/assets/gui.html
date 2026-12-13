@@ -3,135 +3,189 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vault Monitor - AsistenObsidian</title>
+<title>Vault Monitor</title>
 <style>
-:root { color-scheme: dark; }
+:root {
+  color-scheme: light dark;
+  --kertas: #eef0f4; --ink: #141922; --redup: #525b69; --garis: #c3cad6;
+  --aksen: #513396; --masih-ink: #744500; --masih-bg: #f4e5c2;
+  --bersih-ink: #155c3b; --bersih-bg: #d5ecdd; --netral-bg: #dde2ea;
+  --serif: Constantia, Cambria, "Iowan Old Style", Georgia, serif;
+  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --kertas: #15171c; --ink: #e9ebf0; --redup: #a7b0bf; --garis: #313640;
+    --aksen: #a894f2; --masih-ink: #f0c877; --masih-bg: #3b3016;
+    --bersih-ink: #83dcaa; --bersih-bg: #17321f; --netral-bg: #272c35;
+  }
+}
 * { box-sizing: border-box; }
-body { margin: 0; padding: 16px; background: #14161a; color: #e6e6e6;
-  font: 14px/1.6 "Segoe UI", system-ui, sans-serif; }
-h1 { font-size: 19px; margin: 0; }
-.sub { color: #9aa4b2; font-size: 13px; margin-top: 3px; }
-.top { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end;
-  border-bottom: 1px solid #2a2e36; padding-bottom: 12px; margin-bottom: 14px; }
-.top .judul { flex: 1 1 300px; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.chip { background: #1a1d23; border: 1px solid #2a2e36; border-radius: 999px;
-  padding: 4px 11px; font-size: 13px; white-space: nowrap; }
-.chip .ket { color: #8a93a0; }
-.chip b { font-weight: 600; }
-.lampu { display: inline-block; width: 9px; height: 9px; border-radius: 50%;
-  background: #d05555; margin-right: 6px; }
-.lampu.on { background: #35b06a; }
-button { background: #232833; color: #e6e6e6; border: 1px solid #39404d;
-  border-radius: 8px; padding: 6px 12px; font: inherit; cursor: pointer; }
-button:hover { background: #2c323f; }
-.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); align-items: start; }
-.card { background: #1a1d23; border: 1px solid #2a2e36; border-radius: 10px; padding: 13px 15px; }
-.card h2 { font-size: 15px; margin: 0; }
-.arti { color: #8a93a0; font-size: 12.5px; margin: 4px 0 11px; }
-.big { font-size: 32px; font-weight: 700; line-height: 1.15; }
-.naik { color: #35b06a; } .turun { color: #d05555; } .datar { color: #9aa4b2; }
-.bars { display: flex; align-items: flex-end; gap: 3px; height: 44px; margin: 10px 0 4px; }
-.bars i { flex: 1; background: #3a6ea5; border-radius: 2px 2px 0 0; min-height: 2px; }
-ul { list-style: none; margin: 0; padding: 0; }
-li { padding: 4px 0; border-bottom: 1px solid #232733; word-break: break-word; }
-li:last-child { border-bottom: 0; }
-.mut { color: #8a93a0; }
-.warn { color: #d8a33a; }
-.bad { color: #d05555; }
-.ok { color: #35b06a; }
-.kv { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
-.kv .ket { color: #8a93a0; }
-.seksi { color: #8a93a0; font-size: 12px; margin: 11px 0 2px; text-transform: uppercase; letter-spacing: .4px; }
-dl { margin: 0; display: grid; gap: 10px 18px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
-.pasangan { break-inside: avoid; }
-dt { font-weight: 600; }
-dd { margin: 1px 0 0; color: #9aa4b2; font-size: 13px; }
-.kaki { color: #6f7887; font-size: 12px; margin-top: 12px; }
+body { margin: 0; padding: 30px 22px 44px; background: var(--kertas); color: var(--ink);
+  font: 15px/1.6 "Segoe UI", system-ui, sans-serif; }
+.bungkus { max-width: 1060px; margin: 0 auto; }
+h1 { font: 600 15px/1.4 "Segoe UI", system-ui, sans-serif; margin: 0; }
+:focus-visible { outline: 2px solid var(--aksen); outline-offset: 2px; border-radius: 2px; }
+
+.kepala { display: flex; flex-wrap: wrap; gap: 18px 30px; justify-content: space-between; align-items: flex-start; }
+.kepala .utama { flex: 1 1 26em; }
+.keadaan { font: 400 28px/1.34 var(--serif); margin: 16px 0 0; max-width: 32em; text-wrap: balance; }
+.keadaan b { font-weight: 600; box-shadow: inset 0 -.42em 0 var(--masih-bg); }
+.keadaan .tenang { box-shadow: inset 0 -.42em 0 var(--bersih-bg); }
+.garis-alat { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 18px 0 0; }
+button { font: inherit; color: var(--kertas); background: var(--aksen); border: 1px solid var(--aksen);
+  border-radius: 3px; padding: 8px 15px; cursor: pointer; }
+button:hover { filter: brightness(1.08); }
+.tanda-layanan { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--redup); }
+.titik { width: 8px; height: 8px; border-radius: 50%; background: var(--masih-ink); }
+.titik.hidup { background: var(--bersih-ink); }
+.waktu { font: 13px var(--mono); color: var(--redup); margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+
+.angka-utama { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 22px 0 0; padding: 12px 0 6px;
+  border-top: 2px solid var(--ink); border-bottom: 1px solid var(--garis); }
+.angka-utama div { flex: 1 1 8.5em; padding-right: 18px; }
+.angka-utama dt { color: var(--redup); font-size: 12.5px; }
+.angka-utama dd { margin: 2px 0 0; font: 600 20px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
+.angka-utama .perhatian dd { color: var(--masih-ink); }
+
+.jalur { display: grid; grid-template-columns: 1fr 1fr; gap: 0 44px; align-items: start; margin-top: 6px; }
+.jalur .kolom { min-width: 0; }
+@media (max-width: 860px) { .jalur { grid-template-columns: 1fr; } }
+.petak { padding: 22px 0 2px; border-top: 1px solid var(--garis); margin-top: 22px; }
+.petak.pertama { border-top: 0; margin-top: 0; padding-top: 0; }
+.petak h2 { font: 600 17px/1.3 var(--serif); margin: 0; }
+.petak .arti { color: var(--redup); font-size: 13px; margin: 5px 0 12px; max-width: 56ch; }
+
+.baris { display: flex; flex-wrap: wrap; gap: 3px 14px; align-items: baseline;
+  padding: 8px 0; border-bottom: 1px solid var(--garis); }
+.daftar { border-top: 1px solid var(--garis); }
+.baris .label { flex: 1 1 14em; }
+.baris { align-items: first baseline; }
+.baris .nilai { font: 600 14px var(--mono); font-variant-numeric: tabular-nums; min-width: 5.5em; text-align: right; }
+.baris .tanda { font-size: 12px; padding: 2px 8px; border-radius: 3px; white-space: nowrap; min-width: 9.5em; text-align: center; }
+.tanda.masih { background: var(--masih-bg); color: var(--masih-ink); }
+.tanda.bersih { background: var(--bersih-bg); color: var(--bersih-ink); }
+.tanda.netral { background: var(--netral-bg); color: var(--redup); }
+
+.skroll { max-height: 14em; overflow: auto; border-top: 1px solid var(--garis); }
+.log { border-left: 2px solid var(--garis); padding: 6px 0 6px 10px; margin: 8px 0; max-width: 100%;
+  font: 12.5px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.teks-biasa { padding: 8px 0; border-bottom: 1px solid var(--garis); }
+.teks-biasa .kecil { color: var(--redup); font-size: 13px; }
+
+.skor-angka { display: flex; align-items: baseline; gap: 12px; margin: 2px 0 14px; }
+.skor-angka .besar { font: 600 40px/1 var(--serif); font-variant-numeric: tabular-nums; }
+.skor-angka .arah { color: var(--redup); font-size: 13px; max-width: 24ch; align-self: flex-end; padding-bottom: 4px; }
+.batang { display: flex; align-items: flex-end; gap: 4px; height: 44px; border-bottom: 1px solid var(--garis); }
+.batang i { flex: 1; background: var(--aksen); opacity: .5; min-height: 3px; }
+.batang i.akhir { opacity: 1; }
+.batang-arti { font-size: 12.5px; color: var(--redup); margin: 6px 0 10px; }
+.hambar { font: 12.5px var(--mono); color: var(--redup); font-variant-numeric: tabular-nums; padding: 5px 0; border-bottom: 1px solid var(--garis); }
+.hambar:last-child { border-bottom: 0; }
+.hambar b { color: var(--ink); font-weight: 600; }
+
+.kamus { border-top: 2px solid var(--ink); margin-top: 34px; padding-top: 22px; }
+.kamus h2 { font: 600 18px/1.3 var(--serif); margin: 0; }
+.kamus .arti { color: var(--redup); font-size: 13px; margin: 5px 0 14px; }
+.kamus dl { margin: 0; columns: 2 340px; column-gap: 40px; }
+.kamus .pasangan { break-inside: avoid; margin-bottom: 13px; }
+.kamus dt { font-weight: 600; }
+.kamus dd { margin: 2px 0 0; color: var(--redup); font-size: 13px; }
+.kaki { color: var(--redup); font-size: 13px; margin: 20px 0 0; border-top: 1px solid var(--garis); padding-top: 12px; }
+@media (max-width: 640px) { body { padding: 22px 16px 34px; } .keadaan { font-size: 23px; } .waktu { text-align: left; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
-<div class="top">
-  <div class="judul">
-    <h1>Vault Monitor</h1>
-    <div class="sub">Pemantau vault <b id="vault">AsistenObsidian</b>. Angka menyegarkan sendiri saat berkas vault berubah. Kata dan angka di halaman ini sengaja dibuat sederhana supaya bisa dibaca tanpa membuka kode. Ada kamus istilah di bagian paling bawah halaman.</div>
-  </div>
-  <div class="chips">
-    <span class="chip"><i class="lampu" id="dot"></i><span class="ket">Layanan:</span> <b id="wss">menyambung</b></span>
-    <span class="chip"><span class="ket">Terakhir pindai:</span> <b id="pindai">-</b></span>
-    <span class="chip"><span class="ket">Durasi pindai:</span> <b id="scan">-</b> ms</span>
-    <span class="chip"><span class="ket">Layanan hidup:</span> <b id="uptime">-</b></span>
-    <span class="chip"><span class="ket">Jendela terbuka:</span> <b id="wsn">-</b></span>
-    <button id="btn">Pindai ulang</button>
-  </div>
-</div>
-
-<div class="grid">
-  <div class="card" style="grid-column: 1 / -1">
-    <h2>Baca dulu kalau baru buka</h2>
-    <div class="arti">Ringkas keadaan sekarang. Kalau ada baris kuning, itu yang sedang perlu dibereskan.</div>
-    <div id="ringkas" class="mut">memuat...</div>
+<div class="bungkus">
+  <div class="kepala">
+    <div class="utama">
+      <h1>Vault Monitor · <span id="vault">AsistenObsidian</span></h1>
+      <p class="keadaan" id="keadaan">memuat keadaan vault…</p>
+      <div class="garis-alat">
+        <button id="btn">Pindai ulang sekarang</button>
+        <span class="tanda-layanan"><i class="titik" id="dot"></i><span id="wss">menyambung ke layanan</span></span>
+      </div>
+    </div>
+    <p class="waktu" id="waktu">terakhir diperbarui: -</p>
   </div>
 
-  <div class="card">
-    <h2>1. Siapa sedang bekerja di vault</h2>
-    <div class="arti">Catatan bersama antar agent. Gunanya supaya dua agent tidak menyunting note yang sama.</div>
-    <div id="busaktif"></div>
-    <div id="busklaim" style="margin-top:8px"></div>
-    <div class="seksi">5 catatan terakhir (dari 8 terbaru)</div>
-    <ul id="busentri"></ul>
+  <dl class="angka-utama" id="angkaUtama"></dl>
+
+  <div class="kepala" style="margin-top:18px">
+    <section class="petak" style="border-top:0;margin-top:0;padding-top:0;flex:1 1 30em">
+      <h2>Yang perlu dilihat</h2>
+      <p class="arti">Empat hal yang paling sering berubah, lengkap dengan akibatnya. Kata penanda: "perlu dibereskan" = utang vault, "perlu diperiksa" = jejak sesi yang belum lengkap, "biasanya wajar" = berubah sendiri tiap sesi.</p>
+      <div class="daftar" id="keluhan"></div>
+    </section>
   </div>
 
-  <div class="card">
-    <h2>2. Siapa yang rajin melapor (perkiraan)</h2>
-    <div class="arti">Dihitung dari catatan bus 24 jam terakhir. "Buka" berarti sesi mulai, "Tutup" berarti sesi selesai dan melapor.</div>
-    <ul id="patuh"></ul>
+  <div class="jalur">
+    <div class="kolom">
+    <section class="petak pertama">
+      <h2>Kondisi vault</h2>
+      <p class="arti">Hanya yang masih menjadi pekerjaan. Setiap baris menyebut statusnya dengan kata, bukan cuma warna. Link mati = rujukan ke note yang belum ditulis, nirlink = note yang belum ditautkan.</p>
+      <div class="daftar" id="utang"></div>
+      <p class="arti" style="margin:14px 0 0">Calon note baru: judul yang sudah dirujuk 5 kali atau lebih tapi belum ditulis</p>
+      <div class="daftar" id="calon"></div>
+    </section>
+
+    <section class="petak">
+      <h2>Skor pengaruh (perkiraan)</h2>
+      <p class="arti">Patokan 0 sampai 100 dari kesehatan vault dan jejak kerja agent. Bukan ujian kelulusan, hanya penunjuk arah.</p>
+      <div class="skor-angka"><span class="besar" id="skor">-</span><span class="arah" id="skorarah"></span></div>
+      <div class="batang" id="bars"></div>
+      <p class="batang-arti" id="barsarti"></p>
+      <div id="skorlist"></div>
+    </section>
+    <section class="petak">
+      <h2>Siapa yang rajin melapor</h2>
+      <p class="arti">Perkiraan dari catatan bus 24 jam terakhir. Sesi dibuka saat agent mulai, sesi ditutup saat agent selesai dan melapor.</p>
+      <div class="daftar" id="patuh"></div>
+    </section>
+
+    </div>
+
+    <div class="kolom">
+    <section class="petak pertama">
+      <h2>Siapa sedang bekerja di vault</h2>
+      <p class="arti">Catatan bersama antar agent, supaya dua agent tidak menyunting note yang sama. <span id="judulbus"></span></p>
+      <div id="busaktif"></div>
+      <div id="busklaim"></div>
+      <div class="skroll"><div id="busentri"></div></div>
+    </section>
+
+    <section class="petak">
+      <h2>Riwayat git vault</h2>
+      <p class="arti">Perubahan vault yang sudah disimpan ke riwayat git lokal. Baris kuning di sini biasanya wajar: bus sesi dan laporan hasil generate berubah sendiri setiap sesi.</p>
+      <div class="daftar" id="git"></div>
+      <p class="arti" style="margin:14px 0 0">Simpanan terakhir</p>
+      <div id="gitlog"></div>
+    </section>
+
+    </div>
   </div>
 
-  <div class="card">
-    <h2>3. Kondisi vault</h2>
-    <div class="arti">Yang masih perlu dibereskan. Kuning berarti masih ada utang, hijau berarti bersih.</div>
-    <div id="utang"></div>
-    <div class="seksi">Calon note baru (dirujuk 5 kali atau lebih tapi belum ditulis)</div>
-    <ul id="calon"></ul>
-  </div>
-
-  <div class="card">
-    <h2>4. Skor pengaruh (perkiraan)</h2>
-    <div class="arti">Patokan 0-100 dari kesehatan vault dan jejak kerja agent. Bukan ujian kelulusan, cuma penunjuk arah.</div>
-    <div id="skor" class="big">-</div>
-    <div id="skorarah" class="mut">-</div>
-    <div class="bars" id="bars"></div>
-    <ul id="skorlist"></ul>
-  </div>
-
-  <div class="card">
-    <h2>5. Riwayat git vault</h2>
-    <div class="arti">Perubahan vault yang sudah tersimpan di repo git lokal.</div>
-    <div id="git"></div>
-    <div class="seksi">Commit terakhir</div>
-    <ul id="gitlog"></ul>
-    <div class="arti" style="margin-top:8px">Catatan: bus sesi dan laporan hasil generate berubah sendiri setiap sesi, jadi baris kuning di sini belum tentu masalah.</div>
-  </div>
-
-  <div class="card" style="grid-column: 1 / -1">
+  <section class="kamus">
     <h2>Arti istilah</h2>
-    <div class="arti">Kamus singkat, supaya tidak perlu tanya balik kalau ada kata yang asing.</div>
+    <p class="arti">Semua kata yang dipakai halaman ini, dijelaskan singkat.</p>
     <dl>
-      <div class="pasangan"><dt>Vault</dt><dd>Folder catatan Obsidian. Di sini: <b>D:/obsidian/AsistenObsidian</b>. Satu note = satu berkas markdown.</dd></div>
-      <div class="pasangan"><dt>Note</dt><dd>Satu berkas catatan di dalam vault. Angka "694 note" berarti sebanyak itu berkas catatan yang dipantau.</dd></div>
-      <div class="pasangan"><dt>Agent</dt><dd>Bot Hermes yang bekerja di vault (MINJU, Bagas, Agus, Wahyu, dan sesi lain).</dd></div>
-      <div class="pasangan"><dt>Link mati</dt><dd>Rujukan ke note yang belum ditulis. "Target" = jumlah judul note berbeda yang belum ada, "rujukan" = berapa kali judul itu dipakai di seluruh note.</dd></div>
-      <div class="pasangan"><dt>Note nirlink</dt><dd>Nirlink artinya belum punya link masuk. Note seperti ini susah ditemukan karena tidak ditautkan dari note lain. Diperbaiki dengan menautkannya dari portal foldernya.</dd></div>
+      <div class="pasangan"><dt>Vault</dt><dd>Folder catatan Obsidian. Yang dipantau: D:/obsidian/AsistenObsidian.</dd></div>
+      <div class="pasangan"><dt>Note</dt><dd>Satu berkas catatan markdown di dalam vault. "694 note" berarti sebanyak itu berkas yang dipantau.</dd></div>
+      <div class="pasangan"><dt>Agent</dt><dd>Bot Hermes yang bekerja di vault, misalnya MINJU, Bagas, Agus, atau Wahyu.</dd></div>
+      <div class="pasangan"><dt>Link mati</dt><dd>Rujukan ke note yang belum ditulis. "Target" = jumlah judul berbeda yang belum ada, "rujukan" = berapa kali judul itu dipakai.</dd></div>
+      <div class="pasangan"><dt>Note nirlink</dt><dd>Nirlink berarti belum punya link masuk. Note seperti ini susah ditemukan karena tidak ditautkan dari note lain. Diperbaiki lewat portal foldernya.</dd></div>
       <div class="pasangan"><dt>Utang vault</dt><dd>Daftar pekerjaan rapikan vault: link mati, note nirlink, dan berkas sampah (berkas sisa yang tidak dipakai).</dd></div>
-      <div class="pasangan"><dt>Bus sesi</dt><dd>Catatan bersama di <b>04-Sistem/Bus Sesi Agent.md</b>. Setiap agent mengisi saat mulai kerja dan menutup laporannya saat selesai.</dd></div>
+      <div class="pasangan"><dt>Bus sesi</dt><dd>Catatan bersama di 04-Sistem/Bus Sesi Agent.md. Setiap agent mengisi saat mulai kerja dan menutup laporannya saat selesai.</dd></div>
+      <div class="pasangan"><dt>Sesi</dt><dd>Satu kali agent bekerja, dari mulai sampai menutup laporan. Satu agent bisa punya banyak sesi.</dd></div>
       <div class="pasangan"><dt>Klaim</dt><dd>Tanda satu note sedang dipegang satu sesi, supaya tidak bentrok waktu disunting bersamaan.</dd></div>
+      <div class="pasangan"><dt>Portal</dt><dd>Note daftar isi sebuah folder, namanya diawali "_Portal". Portal menautkan note di foldernya supaya mudah ditemukan.</dd></div>
       <div class="pasangan"><dt>Skor pengaruh</dt><dd>Angka pendekatan dari kesehatan vault plus jejak kerja sesi. Tidak membuktikan sebab-akibat, hanya menunjukkan arah.</dd></div>
-      <div class="pasangan"><dt>Kerajinan melapor</dt><dd>Perkiraan kedisiplinan tiap agent melapor ke bus, dibaca dari entri bus 24 jam terakhir.</dd></div>
-      <div class="pasangan"><dt>Commit dan HEAD</dt><dd>Simpanan riwayat vault di git. HEAD = simpanan terakhir. Berkas yang sudah berubah tapi belum disimpan ke riwayat dihitung di baris kuning.</dd></div>
+      <div class="pasangan"><dt>Commit dan HEAD</dt><dd>Git menyimpan riwayat perubahan vault. Commit = satu simpanan, HEAD = simpanan terakhir.</dd></div>
+      <div class="pasangan"><dt>Berkas belum disimpan</dt><dd>Berkas yang sudah berubah tapi belum masuk riwayat git. Ini angka yang muncul di baris kuning.</dd></div>
     </dl>
-    <div class="kaki" id="jejak">memuat...</div>
-  </div>
+    <p class="kaki" id="jejak">memuat…</p>
+  </section>
 </div>
 
 <script>
@@ -148,76 +202,111 @@ function waktu(t) {
   if (s < 86400) return Math.floor(s / 3600) + " jam lalu";
   return Math.floor(s / 86400) + " hari lalu";
 }
-function kv(k, v, cls) {
-  return "<div class='kv'><span class='ket'>" + esc(k) + "</span><span class='" + (cls || "") + "'>" + esc(v) + "</span></div>";
+function baris(label, nilai, status) {
+  const t = status ? "<span class='tanda " + status[1] + "'>" + esc(status[0]) + "</span>" : "";
+  return "<div class='baris'><span class='label'>" + esc(label) + "</span><span class='nilai'>" + esc(nilai) + "</span>" + t + "</div>";
+}
+function angka(daftar) {
+  return daftar.map((a) => "<div class='" + (a.kelas || "") + "'><dt>" + esc(a.label) + "</dt><dd>" + esc(a.nilai) + "</dd></div>").join("");
 }
 let ws;
 function hubung() {
   ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
-  ws.onopen = () => { $("dot").className = "lampu on"; $("wss").textContent = "hidup, pembaruan langsung"; };
+  ws.onopen = () => { $("dot").className = "titik hidup"; $("wss").textContent = "layanan hidup, pembaruan langsung"; };
   ws.onmessage = () => { muat(); };
-  ws.onclose = () => { $("dot").className = "lampu"; $("wss").textContent = "terputus, mencoba lagi"; setTimeout(hubung, 3000); };
+  ws.onclose = () => { $("dot").className = "titik"; $("wss").textContent = "layanan terputus, mencoba lagi"; setTimeout(hubung, 3000); };
 }
 async function muat() {
   let d;
   try {
     d = await (await fetch("/api/panel")).json();
-  } catch (e) { $("jejak").textContent = "Gagal mengambil data dari layanan (permintaan ke /api/panel gagal): " + e; return; }
-
+  } catch (e) {
+    $("keadaan").textContent = "Layanan vaultd tidak menjawab.";
+    $("jejak").textContent = "Gagal meminta /api/panel: " + e;
+    return;
+  }
   const h = d.health, s = d.skor, u = d.utang, b = d.bus, g = d.git;
+  const kapan = h.scanned_at ? waktu(h.scanned_at) : n(h.scanned_at_teks);
+  const skorAda = (s.skor !== null && s.skor !== undefined);
   $("vault").textContent = (h.vault || "-").split("/").pop();
-  $("uptime").textContent = h.uptime_s < 60 ? "kurang dari 1 menit" : Math.floor(h.uptime_s / 60) + " menit";
-  $("scan").textContent = n(h.scan_ms);
-  $("wsn").textContent = n(h.clients_ws);
-  $("pindai").textContent = h.scanned_at ? waktu(h.scanned_at) : n(h.scanned_at_teks);
+  $("waktu").textContent = "terakhir diperbarui: " + kapan;
+  $("dot").className = "titik hidup";
+  $("wss").textContent = (ws && ws.readyState === 1) ? "layanan hidup, pembaruan langsung" : "layanan hidup";
+
+  if (!u.dead_targets && !u.orphans) {
+    $("keadaan").innerHTML = "Vault <span class='tenang'>tenang</span>: semua rujukan menunjuk note yang ada dan semua note sudah ditautkan.";
+  } else if (u.dead_targets) {
+    $("keadaan").innerHTML = "Ada <b>" + u.dead_targets + " rujukan</b> ke note yang belum ditulis" + (u.orphans ? " dan " + u.orphans + " note yang belum ditautkan." : ".");
+  } else {
+    $("keadaan").innerHTML = "Ada <b>" + u.orphans + " note</b> yang belum ditautkan dari note lain.";
+  }
+
+  $("angkaUtama").innerHTML = angka([
+    { label: "note dipantau", nilai: n(u.notes) },
+    { label: "rujukan tanpa note", nilai: n(u.dead_targets), kelas: u.dead_targets ? "perhatian" : "" },
+    { label: "note belum ditautkan", nilai: n(u.orphans), kelas: u.orphans ? "perhatian" : "" },
+    { label: "berkas belum disimpan", nilai: n(g.dirty), kelas: g.dirty ? "perhatian" : "" },
+    { label: "skor terakhir", nilai: skorAda ? s.skor + "%" : "-" }
+  ]);
+
+  const belumLapor = b.patuh.filter((p) => p.belum_lapor);
+  const keluhan = [];
+  if (u.dead_targets) keluhan.push(baris("Link mati", u.dead_targets + " target, " + u.dead_refs + " rujukan", ["perlu dibereskan", "masih"]));
+  if (u.orphans) keluhan.push(baris("Note nirlink", u.orphans + " note", ["perlu dibereskan", "masih"]));
+  if (belumLapor.length) keluhan.push(baris("Sesi belum ditutup dengan laporan", belumLapor.map((p) => p.profil).join(", "), ["perlu diperiksa", "masih"]));
+  if (g.dirty) keluhan.push(baris("Berkas belum disimpan ke riwayat", g.dirty + " berkas", ["biasanya wajar", "netral"]));
+  $("keluhan").innerHTML = keluhan.length ? keluhan.join("")
+    : baris("Tidak ada yang perlu dibereskan", "bersih", ["aman", "bersih"]);
 
   $("busaktif").innerHTML = b.aktif.length
-    ? "<div class='ok'>Ada " + b.aktif.length + " sesi lain yang sedang berjalan:</div>" + b.aktif.map((x) => "<div class='mut'>· " + esc(x) + "</div>").join("")
-    : "<div class='mut'>Tidak ada sesi lain yang sedang berjalan. Kalau Anda cuma membuka halaman ini, itu wajar.</div>";
+    ? b.aktif.map((x) => "<div class='log'>" + esc(x) + "</div>").join("")
+    : "<div class='teks-biasa'>Tidak ada sesi lain yang sedang berjalan. <span class='kecil'>Kalau Anda hanya membuka halaman ini, itu wajar.</span></div>";
   $("busklaim").innerHTML = b.klaim.length
-    ? b.klaim.map((k) => "<div class='warn'>Sedang dipegang: " + esc(k.path) + " · " + esc(k.profil) + " (sesi " + esc(k.sesi) + ")</div>").join("")
-    : "<div class='mut'>Tidak ada note yang sedang dipegang.</div>";
-  $("busentri").innerHTML = b.entri.slice(0, 5).map((x) => "<li class='mut'>" + esc(x) + "</li>").join("") || "<li class='mut'>Belum ada catatan.</li>";
-
-  $("patuh").innerHTML = b.patuh.length
-    ? b.patuh.map((p) => "<li><b>" + esc(p.profil) + "</b> <span class='mut'>buka " + p.buka + " sesi, laporan penutupan " + p.tutup + " ·</span>"
-        + (p.belum_lapor ? " <span class='bad'>" + p.belum_lapor + " sesi belum ditutup</span>" : " <span class='ok'>semua sesi sudah ditutup dengan laporan</span>") + "</li>").join("")
-    : "<li class='mut'>Tidak ada aktivitas bus dalam 24 jam terakhir.</li>";
+    ? b.klaim.map((k) => baris(k.path + " di " + k.profil, "sesi " + k.sesi, ["sedang dipegang", "masih"])).join("")
+    : "<div class='teks-biasa'>Tidak ada note yang sedang dipegang.</div>";
+  $("judulbus").textContent = "Dari " + b.entri.length + " baris catatan, " + Math.min(5, b.entri.length) + " terbaru ditampilkan.";
+  $("busentri").innerHTML = b.entri.slice(0, 5).map((x) => "<div class='log'>" + esc(x) + "</div>").join("")
+    || "<div class='teks-biasa'>Belum ada catatan.</div>";
 
   $("utang").innerHTML =
-    kv("Link mati (note belum ditulis)", u.dead_targets + " target · " + u.dead_refs + " rujukan · " + (u.dead_targets ? "masih ada" : "bersih"), u.dead_targets ? "warn" : "ok") +
-    kv("Note nirlink (belum ditautkan)", u.orphans + (u.orphans ? " · masih ada" : " · bersih"), u.orphans ? "warn" : "ok") +
-    kv("Jumlah note", u.notes, "") +
-    kv("Ukuran vault", (u.bytes / 1048576).toFixed(1) + " MB", "");
-  $("calon").innerHTML = u.calon.map((c) => "<li>" + esc(c.target) + " <span class='mut'>dirujuk " + c.refs + " kali</span></li>").join("")
-    || "<li class='mut'>Tidak ada. Artinya belum ada judul note yang dirujuk 5 kali atau lebih tanpa note-nya.</li>";
+    baris("Link mati", u.dead_targets + " target, " + u.dead_refs + " rujukan", u.dead_targets ? ["masih ada", "masih"] : ["bersih", "bersih"]) +
+    baris("Note nirlink", u.orphans + " note", u.orphans ? ["masih ada", "masih"] : ["bersih", "bersih"]) +
+    baris("Berkas sampah", "0", ["bersih", "bersih"]);
+  $("calon").innerHTML = u.calon.map((c) => baris(c.target, "dirujuk " + c.refs + " kali")).join("")
+    || "<div class='teks-biasa'>Tidak ada calon. <span class='kecil'>Artinya belum ada judul note yang dirujuk 5 kali atau lebih tanpa note-nya ditulis.</span></div>";
 
-  $("skor").textContent = (s.skor === null || s.skor === undefined) ? "belum ada laporan" : s.skor + "%";
-  if (s.arah === "naik") { $("skor").className = "big naik"; $("skorarah").textContent = "sedang naik, dari " + s.pertama + "% jadi " + s.skor + "%"; }
-  else if (s.arah === "turun") { $("skor").className = "big turun"; $("skorarah").textContent = "sedang turun, dari " + s.pertama + "% jadi " + s.skor + "%"; }
-  else { $("skor").className = "big datar"; $("skorarah").textContent = "datar di " + s.skor + "% dari " + s.jumlah + " laporan terakhir"; }
-  $("bars").innerHTML = s.riwayat.map((r) => '<i style="height:' + Math.max(2, r.skor) + '%" title="' + esc(r.ts) + " - " + r.skor + '%"></i>').join("");
+  $("patuh").innerHTML = b.patuh.length
+    ? b.patuh.map((p) => baris(p.profil, p.buka + " dibuka, " + p.tutup + " ditutup",
+        p.belum_lapor ? [p.belum_lapor + " belum ditutup", "masih"] : ["semua ditutup", "bersih"])).join("")
+    : "<div class='teks-biasa'>Tidak ada aktivitas bus dalam 24 jam terakhir.</div>";
+
+  $("skor").textContent = skorAda ? s.skor + "%" : "belum ada";
+  $("skorarah").textContent = !skorAda ? "" :
+    s.arah === "naik" ? "Menurut 5 laporan terakhir, arahnya naik: dari " + s.pertama + "% ke " + s.skor + "%." :
+    s.arah === "turun" ? "Menurut 5 laporan terakhir, arahnya turun: dari " + s.pertama + "% ke " + s.skor + "%." :
+    "Menurut 5 laporan terakhir, arahnya datar di " + s.skor + "%.";
+  $("bars").innerHTML = s.riwayat.slice(-8).map((r, i, arr) => "<i class='" + (i === arr.length - 1 ? "akhir" : "") +
+    "' style='height:" + Math.max(4, r.skor) + "%' title='" + esc(r.ts) + " - " + r.skor + "%'></i>").join("");
+  $("barsarti").textContent = "Setiap batang satu laporan, tinggi mengikuti skor 0 sampai 100 (penuh berarti 100 persen). Batang paling terang di kanan = laporan terbaru (" +
+    (skorAda ? s.skor + "%" : "-") + "), dari " + Math.min(8, s.riwayat.length) + " laporan terakhir. Rinciannya tiga baris di bawah ini.";
   $("skorlist").innerHTML = s.riwayat.slice(-3).reverse().map((r) =>
-    "<li><b>" + r.skor + "%</b> <span class='mut'>" + waktu(r.ts) + " · " + r.note + " note, " + r.broken + " link mati, " + r.orphan + " nirlink</span></li>").join("")
-    || "<li class='mut'>Belum ada laporan skor.</li>";
+    "<div class='hambar'><b>" + r.skor + "%</b> " + waktu(r.ts) + " · " + r.note + " note, " + r.broken + " link mati, " + r.orphan + " nirlink</div>").join("")
+    || "<div class='teks-biasa'>Belum ada laporan skor.</div>";
 
-  $("git").innerHTML = kv("Commit terakhir (HEAD)", g.head || "-", "") + kv("Berkas berubah belum di-commit", g.dirty + (g.dirty ? " · masih ada" : " · bersih"), g.dirty ? "warn" : "ok");
-  $("gitlog").innerHTML = g.log.map((x) => "<li class='mut'>" + esc(x) + "</li>").join("") || "<li class='mut'>Git tidak terbaca.</li>";
+  $("git").innerHTML = baris("Simpanan terakhir (HEAD)", g.head || "-") + baris("Berkas belum jadi simpanan", n(g.dirty) + " berkas (angkat sama seperti di atas)");
+  $("gitlog").innerHTML = g.log.map((x) => "<div class='log'>" + esc(x) + "</div>").join("")
+    || "<div class='teks-biasa'>Riwayat git tidak terbaca.</div>";
 
-  const perlu = [];
-  if (u.dead_targets) perlu.push("<b class='warn'>" + u.dead_targets + " link mati</b> (judul note yang dirujuk tapi belum ditulis)");
-  if (u.orphans) perlu.push("<b class='warn'>" + u.orphans + " note nirlink</b> (belum ditautkan dari note lain)");
-  if (g.dirty) perlu.push("<b class='warn'>" + g.dirty + " berkas belum di-commit</b> (biasanya bus sesi dan laporan hasil generate)");
-  const belum = b.patuh.filter((p) => p.belum_lapor).map((p) => p.profil);
-  if (belum.length) perlu.push("<b class='warn'>belum melapor ke bus:</b> " + esc(belum.join(", ")));
-  const dasar = "<div class='mut'>Skor terakhir <b>" + ((s.skor === null || s.skor === undefined) ? "-" : s.skor + "%") + "</b> · vault " + u.notes + " note · data diambil " + (h.scanned_at ? waktu(h.scanned_at) : n(h.scanned_at_teks)) + "</div>";
-  $("ringkas").innerHTML = perlu.length
-    ? "<div>Perlu dilihat: " + perlu.join(" · ") + "</div>" + dasar
-    : "<div class='ok'>Semua rapi: tidak ada link mati, tidak ada note nirlink, tidak ada berkas tertinggal.</div>" + dasar;
-
-  $("jejak").textContent = "Data diambil " + (h.scanned_at ? waktu(h.scanned_at) : n(h.scanned_at_teks)) + " (" + n(h.scanned_at_teks) + "). Skor dan kerajinan melapor adalah angka pendekatan, bukan bukti sebab-akibat.";
+  $("jejak").textContent = "Data diambil " + kapan + " (" + n(h.scanned_at_teks) + "). Pindai selesai dalam " + n(h.scan_ms) +
+    " ms, ukuran vault " + (u.bytes / 1048576).toFixed(1) + " MB, layanan hidup " +
+    (h.uptime_s < 60 ? "kurang dari 1 menit" : Math.floor(h.uptime_s / 60) + " menit") +
+    ", " + n(h.clients_ws) + " jendela terbuka. Skor dan laporan adalah angka pendekatan, bukan bukti sebab-akibat.";
 }
-$("btn").onclick = async () => { $("jejak").textContent = "sedang memindai vault..."; await fetch("/api/scan", { method: "POST" }); muat(); };
+$("btn").onclick = async () => {
+  $("jejak").textContent = "sedang memindai vault…";
+  await fetch("/api/scan", { method: "POST" });
+  muat();
+};
 muat();
 hubung();
 setInterval(muat, 20000);

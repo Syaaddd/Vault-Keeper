@@ -119,7 +119,9 @@ python scripts/vaultd_keepalive.py --verbose
 
 ## Tampilan GUI
 
-Halaman `/` sengaja dibuat bisa dibaca tanpa membuka kode: baris chip status di atas (layanan, waktu pindai terakhir, jendela terbuka), kartu ringkasan "Baca dulu kalau baru buka" yang menandai apa yang perlu dibereskan, lima kartu bernomor, dan kamus "Arti istilah" di bawah. Nilai yang masih bermasalah diberi kata penanda ("masih ada") selain warna, supaya tetap terbaca kalau warna tidak terlihat. Waktu ditampilkan relatif ("22 detik lalu"), bukan cap waktu mentah. Kalau WebSocket putus, halaman menyegarkan sendiri tiap 20 detik.
+Halaman `/` dirapikan seperti buku besar (ledger), bukan deretan kartu: satu kalimat serif di atas yang menyebut keadaan vault apa adanya, di bawahnya strip angka utama (tabula monospace), lalu dua kolom yang seimbang tingginya. Semua pemisah memakai garis rambut, tidak ada kotak bersudut bulat atau bayangan.
+
+Aturan yang dipakai supaya bisa dibaca tanpa membuka kode: judul seksi memakai kalimat biasa plus satu baris keterangan sumber angka; setiap nilai yang bermasalah membawa kata penanda ("masih ada", "bersih", "biasanya wajar") jadi artinya tetap terbaca dalam tangkapan layar hitam-putih; waktu selalu relatif ("22 detik lalu"); daftar panjang dibatasi 5 sampai 8 baris lalu disebutkan berapa yang disembunyikan; kamus "Arti istilah" di bawah menjelaskan semua kata yang dipakai halaman (vault, note, agent, nirlink, bus sesi, klaim, portal, commit); keadaan kosong menjelaskan sebabnya, bukan menampilkan tanda hubung. Warna mengikuti mode sistem (terang dan gelap), fokus keyboard terlihat, dan halaman menyegarkan sendiri tiap 20 detik kalau WebSocket putus.
 
 ## Perawatan vault (fase TIDY)
 
