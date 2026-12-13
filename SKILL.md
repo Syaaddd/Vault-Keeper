@@ -1,7 +1,7 @@
 ---
 name: vaultkeeper
 description: Use when working in the Obsidian vault (notes, recap, lint).
-version: 2.8.9
+version: 2.8.10
 author: Teknium (teknium1), Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]
@@ -49,6 +49,49 @@ Saat butuh keputusan atau approval user: pakai skill `question-files` (file `.md
 ## 3. WRITE - nulis ikut konvensi
 
 Format: `# Judul` lalu blockquote satu baris, `##` seksi berisi tabel/code block (hindari prosa panjang), `## Terkait` minimal 3 wikilink plus alasan singkat, baris `Tags:` di akhir. Tanpa YAML frontmatter. Nama file tanpa em dash. Bahasa Indonesia informal-teknis, istilah teknis tetap Inggris; aturan bahasa lengkap di [[Anti-Slop Writing Rules]].
+
+## Format laporan agent (OUTPUT) — seragam, bahasa Indonesia penuh
+
+Semua balasan/rapport agent ke user pakai aturan ini:
+
+| Bagian | Aturan |
+|--------|--------|
+| **Penjelasan, narasi, alasan, kesimpulan** | Wajib **Bahasa Indonesia** (informal-teknis). Dilarang campur Inggris/Jepang/Cina/kata umum asing. Hanya nama brand/teknologi yang tak bisa diterjemahkan: `Next.js`, `Vercel`, `Tailwind`, `Figma`, `WebP`, `PageSpeed`, `API`, `JSON`, `HTTP`, `URL`, `CLI`, `GUI`, `SDK`, `MCP`, `LLM`, `RAG`, `Git`, `Docker`, `Kubernetes`, `SQL`, `Redis`, `PostgreSQL`, `Python`, `Rust`, `TypeScript`, `JavaScript`, `Node.js`, `Linux`, `Windows`, `WSL`, `SSH`, `TLS`, `OAuth`, `JWT`, `UUID`, `SHA256`, `MD5`, `Base64`, `YAML`, `TOML`, `Markdown`, `HTML`, `CSS`, `Regex`, `CRUD`, `REST`, `GraphQL`, `WebSocket`, `gRPC`, `Protobuf`, `Parquet`, `CSV`, `XML`, `XPath`, `DOM`, `CDN`, `DNS`, `IP`, `TCP`, `UDP`, `QUIC`, `HTTP2`, `HTTP3`, `TLS1.2`, `TLS1.3`, `PCIe`, `NVMe`, `USB`, `USB-C`, `HDMI`, `DP`, `VGA`, `DVI`, `SATA`, `SCSI`, `SAS`, `FC`, `iSCSI`, `NFS`, `SMB`, `CIFS`, `AFP`, `WebDAV`, `SFTP`, `FTPS`, `SCP`, `RSYNC`, `RDP`, `VNC`, `X11`, `Wayland`, `DRM`, `KMS`, `GBM`, `EGL`, `GLX`, `Vulkan`, `OpenGL`, `OpenCL`, `CUDA`, `ROCm`, `HIP`, `SYCL`, `oneAPI`, `ISP`, `VPN`, `TOR`, `I2P`, `IPFS`, `BitTorrent`, `DHT`, `PEX`, `Magnet`, `Torrent`, `WebRTC`, `ICE`, `STUN`, `TURN`, `DTLS`, `SRTP`, `SCTP`, `RTP`, `RTCP`, `SDP`, `H264`, `H265`, `HEVC`, `AVC`, `VP8`, `VP9`, `AV1`, `MPEG`, `MP3`, `AAC`, `FLAC`, `Opus`, `Vorbis`, `WAV`, `PCM`, `ALAC`, `DSD`, `SACD`, `DVD-A`, `Blu-ray`, `UHD`, `HDR`, `Dolby`, `DTS`, `Atmos`, `TrueHD`, `HD`, `SD`, `4K`, `8K`, `1080p`, `720p`, `480p`, `60fps`, `30fps`, `24fps`, `VRR`, `FreeSync`, `G-Sync`, `HDMI2.1`, `DP1.4`, `USB4`, `TB3`, `TB4`, `PCIe4`, `PCIe5`, `DDR4`, `DDR5`, `LPDDR4`, `LPDDR5`, `GDDR6`, `HBM2`, `HBM3`, `SRAM`, `NAND`, `SLC`, `MLC`, `TLC`, `QLC`, `3D NAND`, `V-NAND`, `SSD`, `HDD`, `NVMe`, `AHCI`, `RAID`, `JBOD`, `ZFS`, `Btrfs`, `ext4`, `XFS`, `NTFS`, `FAT32`, `exFAT`, `APFS`, `HFS+`, `ReFS`, `ISO9660`, `UDF`, `MBR`, `GPT`, `UEFI`, `BIOS`, `CSM`, `Secure Boot`, `TPM`, `fTPM`, `dTPM`, `SGX`, `TDX`, `SEV`, `MKTME`, `TME`, `CET`, `IBT`, `SHSTK`, `Zero Trust`, `SASE`, `SD-WAN`, `MPLS`, `BGP`, `OSPF`, `ISIS`, `VRRP`, `HSRP`, `PIM`, `IGMP`, `MLD`, `Anycast`, `Unicast`, `Multicast`, `Broadcast`, `IPv4`, `IPv6`, `IPsec`, `IKE`, `IKEv2`, `ESP`, `AH`, `NAT`, `PAT`, `NAPT`, `NAT64`, `DNS64`, `464XLAT`, `MAP-E`, `Lw4o6`, `DS-Lite`, `6rd`, `6to4`, `Teredo`, `ISATAP`, `GRE`, `VXLAN`, `GENEVE`, `NVGRE`, `SRv6`, `FlexAlgo`, `PCEP`, `BGP-LS`, `NETCONF`, `RESTCONF`, `gNMI`, `gNOI`, `P4`, `SAI`, `SONiC`, `FRR`, `BIRD`, `GoBGP`, `ExaBGP`. |
+| **Kode, path, perintah, error, nama file, variabel, fungsi, class, method, property, constant, enum, interface, type, generic, namespace, module, package, library, framework, tool, CLI flag, environment variable, config key, JSON key, YAML key, TOML key, regex pattern, SQL query, HTTP header, status code, MIME type, charset, encoding, locale, timezone, cron expression, systemd unit, dockerfile instruction, k8s resource, helm chart, terraform resource, ansible module, github action, gitlab ci, jenkins pipeline, circleci config** | Tetap **asli** (Englush/teknis). Jangan diterjemahkan. |
+| **Tabel, code block, output terminal, log, stack trace, JSON, YAML, TOML, XML, CSV, SQL, regex, markdown, HTML, CSS, JS, TS, Python, Rust, Go, Java, Kotlin, Swift, C, C++, C#, Bash, Zsh, Fish, PowerShell** | Tetap **asli**. |
+
+---
+
+**Contoh laporan benar:**
+
+```
+## Selesai: integrasi vault-otak ke 5 profil
+
+**Apa:** plugin `vault-otak` (hook `post_llm_call` + `pre_llm_call`) sudah aktif di semua profil agent.
+**Bukti:** `config.yaml` tiap profil sekarang isi `plugins.enabled` berisi `vault-otak`.
+**Remote:** push ke `https://github.com/Syaaddd/Vault-Keeper.git` commit `112a117` sukses.
+
+**Detail per profil:**
+- `developer-wahyu` ✅
+- `jobs-hunter---agus` ✅
+- `minecraft-developer-eko-s-assistant` ✅
+- `remotion-content-creator-budi` ✅
+- `research---bagas` ✅
+
+**Catatan:** profil `discord` dan `minecraft-developer` belum punya `config.yaml` — nggak bisa diupdate lewat file.
+```
+
+**Contoh laporan SALAH (campur bahasa):**
+
+```
+❌ "Successfully updated all agent profiles with vault-otak plugin integration"
+❌ "Berhasil update ke semua bots dan push ke github completed"
+❌ "Plugin vault-otak sudah enabled di semua profiles successfully"
+```
+
+---
+
+Aturan singkat: **kalimat penjelasan = Indonesia; kode/komponen/teknis = asli**. Pakai di semua `LAPOR` fase vaultkeeper, balasan akhir sesi, dan output ke user.
 
 Note baru masuk leaf folder, lalu `_Portal <Kategori>.md` diperbarui di sesi yang sama. MOC hanya ditambah kalau note-nya penting.
 
