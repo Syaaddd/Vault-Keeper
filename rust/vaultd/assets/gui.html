@@ -8,49 +8,97 @@
 :root { color-scheme: dark; }
 * { box-sizing: border-box; }
 body { margin: 0; padding: 16px; background: #14161a; color: #e6e6e6;
-  font: 14px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; }
-h1 { font-size: 16px; margin: 0 0 4px; }
-.top { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: baseline;
-  border-bottom: 1px solid #2a2e36; padding-bottom: 10px; margin-bottom: 14px; }
-.top span { color: #9aa4b2; }
-.top b { color: #e6e6e6; }
-.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #b93a3a; }
-.dot.on { background: #35b06a; }
+  font: 14px/1.6 "Segoe UI", system-ui, sans-serif; }
+h1 { font-size: 19px; margin: 0; }
+.sub { color: #9aa4b2; font-size: 13px; margin-top: 3px; }
+.top { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end;
+  border-bottom: 1px solid #2a2e36; padding-bottom: 12px; margin-bottom: 14px; }
+.top .judul { flex: 1 1 300px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chip { background: #1a1d23; border: 1px solid #2a2e36; border-radius: 999px;
+  padding: 4px 11px; font-size: 13px; white-space: nowrap; }
+.chip .ket { color: #8a93a0; }
+.chip b { font-weight: 600; }
+.lampu { display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+  background: #d05555; margin-right: 6px; }
+.lampu.on { background: #35b06a; }
 button { background: #232833; color: #e6e6e6; border: 1px solid #39404d;
-  border-radius: 6px; padding: 5px 10px; font: inherit; cursor: pointer; }
+  border-radius: 8px; padding: 6px 12px; font: inherit; cursor: pointer; }
 button:hover { background: #2c323f; }
-.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); }
-.card { background: #1a1d23; border: 1px solid #2a2e36; border-radius: 8px; padding: 12px 14px; }
-.card h2 { font-size: 13px; margin: 0 0 10px; color: #9aa4b2; letter-spacing: .4px; text-transform: uppercase; }
-.big { font-size: 30px; font-weight: 700; }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); align-items: start; }
+.card { background: #1a1d23; border: 1px solid #2a2e36; border-radius: 10px; padding: 13px 15px; }
+.card h2 { font-size: 15px; margin: 0; }
+.arti { color: #8a93a0; font-size: 12.5px; margin: 4px 0 11px; }
+.big { font-size: 32px; font-weight: 700; line-height: 1.15; }
 .naik { color: #35b06a; } .turun { color: #d05555; } .datar { color: #9aa4b2; }
-.bars { display: flex; align-items: flex-end; gap: 3px; height: 44px; margin: 8px 0 4px; }
+.bars { display: flex; align-items: flex-end; gap: 3px; height: 44px; margin: 10px 0 4px; }
 .bars i { flex: 1; background: #3a6ea5; border-radius: 2px 2px 0 0; min-height: 2px; }
 ul { list-style: none; margin: 0; padding: 0; }
-li { padding: 3px 0; border-bottom: 1px solid #232733; word-break: break-word; }
+li { padding: 4px 0; border-bottom: 1px solid #232733; word-break: break-word; }
 li:last-child { border-bottom: 0; }
 .mut { color: #8a93a0; }
 .warn { color: #d8a33a; }
 .bad { color: #d05555; }
 .ok { color: #35b06a; }
-.kv { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; }
-.hint { color: #6f7887; font-size: 12px; margin-top: 10px; }
+.kv { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+.kv .ket { color: #8a93a0; }
+.seksi { color: #8a93a0; font-size: 12px; margin: 11px 0 2px; text-transform: uppercase; letter-spacing: .4px; }
+dl { margin: 0; display: grid; gap: 10px 18px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.pasangan { break-inside: avoid; }
+dt { font-weight: 600; }
+dd { margin: 1px 0 0; color: #9aa4b2; font-size: 13px; }
+.kaki { color: #6f7887; font-size: 12px; margin-top: 12px; }
 </style>
 </head>
 <body>
 <div class="top">
-  <h1>Vault Monitor</h1>
-  <span>vault <b id="vault">-</b></span>
-  <span>uptime <b id="uptime">-</b></span>
-  <span>pindai <b id="scan">-</b> ms</span>
-  <span>klien WS <b id="wsn">-</b></span>
-  <span><i class="dot" id="dot"></i> <b id="wss">WS mati</b></span>
-  <button id="btn">Pindai ulang</button>
+  <div class="judul">
+    <h1>Vault Monitor</h1>
+    <div class="sub">Pemantau vault <b id="vault">AsistenObsidian</b>. Angka menyegarkan sendiri saat berkas vault berubah. Kata dan angka di halaman ini sengaja dibuat sederhana supaya bisa dibaca tanpa membuka kode. Ada kamus istilah di bagian paling bawah halaman.</div>
+  </div>
+  <div class="chips">
+    <span class="chip"><i class="lampu" id="dot"></i><span class="ket">Layanan:</span> <b id="wss">menyambung</b></span>
+    <span class="chip"><span class="ket">Terakhir pindai:</span> <b id="pindai">-</b></span>
+    <span class="chip"><span class="ket">Durasi pindai:</span> <b id="scan">-</b> ms</span>
+    <span class="chip"><span class="ket">Layanan hidup:</span> <b id="uptime">-</b></span>
+    <span class="chip"><span class="ket">Jendela terbuka:</span> <b id="wsn">-</b></span>
+    <button id="btn">Pindai ulang</button>
+  </div>
 </div>
 
 <div class="grid">
+  <div class="card" style="grid-column: 1 / -1">
+    <h2>Baca dulu kalau baru buka</h2>
+    <div class="arti">Ringkas keadaan sekarang. Kalau ada baris kuning, itu yang sedang perlu dibereskan.</div>
+    <div id="ringkas" class="mut">memuat...</div>
+  </div>
+
   <div class="card">
-    <h2>1. Skor sesi dan tren</h2>
+    <h2>1. Siapa sedang bekerja di vault</h2>
+    <div class="arti">Catatan bersama antar agent. Gunanya supaya dua agent tidak menyunting note yang sama.</div>
+    <div id="busaktif"></div>
+    <div id="busklaim" style="margin-top:8px"></div>
+    <div class="seksi">5 catatan terakhir (dari 8 terbaru)</div>
+    <ul id="busentri"></ul>
+  </div>
+
+  <div class="card">
+    <h2>2. Siapa yang rajin melapor (perkiraan)</h2>
+    <div class="arti">Dihitung dari catatan bus 24 jam terakhir. "Buka" berarti sesi mulai, "Tutup" berarti sesi selesai dan melapor.</div>
+    <ul id="patuh"></ul>
+  </div>
+
+  <div class="card">
+    <h2>3. Kondisi vault</h2>
+    <div class="arti">Yang masih perlu dibereskan. Kuning berarti masih ada utang, hijau berarti bersih.</div>
+    <div id="utang"></div>
+    <div class="seksi">Calon note baru (dirujuk 5 kali atau lebih tapi belum ditulis)</div>
+    <ul id="calon"></ul>
+  </div>
+
+  <div class="card">
+    <h2>4. Skor pengaruh (perkiraan)</h2>
+    <div class="arti">Patokan 0-100 dari kesehatan vault dan jejak kerja agent. Bukan ujian kelulusan, cuma penunjuk arah.</div>
     <div id="skor" class="big">-</div>
     <div id="skorarah" class="mut">-</div>
     <div class="bars" id="bars"></div>
@@ -58,101 +106,121 @@ li:last-child { border-bottom: 0; }
   </div>
 
   <div class="card">
-    <h2>2. Bus sesi, klaim, serah-terima</h2>
-    <div id="busaktif"></div>
-    <div id="busklaim" style="margin-top:8px"></div>
-    <div class="mut" style="margin-top:8px">8 entri terakhir</div>
-    <ul id="busentri"></ul>
-  </div>
-
-  <div class="card">
-    <h2>3. Kepatuhan agent (proksi)</h2>
-    <div class="mut">Aktivitas 24 jam terakhir dari bus</div>
-    <ul id="patuh"></ul>
-  </div>
-
-  <div class="card">
-    <h2>4. Utang vault</h2>
-    <div id="utang"></div>
-    <div class="mut" style="margin-top:8px">Calon link baru (paling sering dirujuk)</div>
-    <ul id="calon"></ul>
-  </div>
-
-  <div class="card">
-    <h2>5. Commit dan HEAD</h2>
+    <h2>5. Riwayat git vault</h2>
+    <div class="arti">Perubahan vault yang sudah tersimpan di repo git lokal.</div>
     <div id="git"></div>
-    <div class="mut" style="margin-top:8px">Commit terakhir</div>
+    <div class="seksi">Commit terakhir</div>
     <ul id="gitlog"></ul>
+    <div class="arti" style="margin-top:8px">Catatan: bus sesi dan laporan hasil generate berubah sendiri setiap sesi, jadi baris kuning di sini belum tentu masalah.</div>
+  </div>
+
+  <div class="card" style="grid-column: 1 / -1">
+    <h2>Arti istilah</h2>
+    <div class="arti">Kamus singkat, supaya tidak perlu tanya balik kalau ada kata yang asing.</div>
+    <dl>
+      <div class="pasangan"><dt>Vault</dt><dd>Folder catatan Obsidian. Di sini: <b>D:/obsidian/AsistenObsidian</b>. Satu note = satu berkas markdown.</dd></div>
+      <div class="pasangan"><dt>Note</dt><dd>Satu berkas catatan di dalam vault. Angka "694 note" berarti sebanyak itu berkas catatan yang dipantau.</dd></div>
+      <div class="pasangan"><dt>Agent</dt><dd>Bot Hermes yang bekerja di vault (MINJU, Bagas, Agus, Wahyu, dan sesi lain).</dd></div>
+      <div class="pasangan"><dt>Link mati</dt><dd>Rujukan ke note yang belum ditulis. "Target" = jumlah judul note berbeda yang belum ada, "rujukan" = berapa kali judul itu dipakai di seluruh note.</dd></div>
+      <div class="pasangan"><dt>Note nirlink</dt><dd>Nirlink artinya belum punya link masuk. Note seperti ini susah ditemukan karena tidak ditautkan dari note lain. Diperbaiki dengan menautkannya dari portal foldernya.</dd></div>
+      <div class="pasangan"><dt>Utang vault</dt><dd>Daftar pekerjaan rapikan vault: link mati, note nirlink, dan berkas sampah (berkas sisa yang tidak dipakai).</dd></div>
+      <div class="pasangan"><dt>Bus sesi</dt><dd>Catatan bersama di <b>04-Sistem/Bus Sesi Agent.md</b>. Setiap agent mengisi saat mulai kerja dan menutup laporannya saat selesai.</dd></div>
+      <div class="pasangan"><dt>Klaim</dt><dd>Tanda satu note sedang dipegang satu sesi, supaya tidak bentrok waktu disunting bersamaan.</dd></div>
+      <div class="pasangan"><dt>Skor pengaruh</dt><dd>Angka pendekatan dari kesehatan vault plus jejak kerja sesi. Tidak membuktikan sebab-akibat, hanya menunjukkan arah.</dd></div>
+      <div class="pasangan"><dt>Kerajinan melapor</dt><dd>Perkiraan kedisiplinan tiap agent melapor ke bus, dibaca dari entri bus 24 jam terakhir.</dd></div>
+      <div class="pasangan"><dt>Commit dan HEAD</dt><dd>Simpanan riwayat vault di git. HEAD = simpanan terakhir. Berkas yang sudah berubah tapi belum disimpan ke riwayat dihitung di baris kuning.</dd></div>
+    </dl>
+    <div class="kaki" id="jejak">memuat...</div>
   </div>
 </div>
-
-<div class="hint" id="jejak">memuat...</div>
 
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const n = (x) => (x === null || x === undefined || x === "") ? "-" : x;
+function waktu(t) {
+  if (!t) return "-";
+  const d = (typeof t === "number") ? new Date(t * 1000) : new Date(String(t).replace(" ", "T"));
+  if (isNaN(d)) return String(t);
+  const s = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+  if (s < 60) return s + " detik lalu";
+  if (s < 3600) return Math.floor(s / 60) + " menit lalu";
+  if (s < 86400) return Math.floor(s / 3600) + " jam lalu";
+  return Math.floor(s / 86400) + " hari lalu";
+}
+function kv(k, v, cls) {
+  return "<div class='kv'><span class='ket'>" + esc(k) + "</span><span class='" + (cls || "") + "'>" + esc(v) + "</span></div>";
+}
 let ws;
 function hubung() {
   ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
-  ws.onopen = () => { $("dot").className = "dot on"; $("wss").textContent = "WS hidup"; };
+  ws.onopen = () => { $("dot").className = "lampu on"; $("wss").textContent = "hidup, pembaruan langsung"; };
   ws.onmessage = () => { muat(); };
-  ws.onclose = () => { $("dot").className = "dot"; $("wss").textContent = "WS mati"; setTimeout(hubung, 3000); };
+  ws.onclose = () => { $("dot").className = "lampu"; $("wss").textContent = "terputus, mencoba lagi"; setTimeout(hubung, 3000); };
 }
 async function muat() {
   let d;
   try {
     d = await (await fetch("/api/panel")).json();
-  } catch (e) { $("jejak").textContent = "gagal ambil /api/panel: " + e; return; }
+  } catch (e) { $("jejak").textContent = "Gagal mengambil data dari layanan (permintaan ke /api/panel gagal): " + e; return; }
 
-  $("vault").textContent = d.health.vault;
-  $("uptime").textContent = Math.floor(d.health.uptime_s / 60) + " m";
-  $("scan").textContent = d.health.scan_ms;
-  $("wsn").textContent = d.health.clients_ws;
+  const h = d.health, s = d.skor, u = d.utang, b = d.bus, g = d.git;
+  $("vault").textContent = (h.vault || "-").split("/").pop();
+  $("uptime").textContent = h.uptime_s < 60 ? "kurang dari 1 menit" : Math.floor(h.uptime_s / 60) + " menit";
+  $("scan").textContent = n(h.scan_ms);
+  $("wsn").textContent = n(h.clients_ws);
+  $("pindai").textContent = h.scanned_at ? waktu(h.scanned_at) : n(h.scanned_at_teks);
 
-  const s = d.skor;
-  $("skor").textContent = s.skor === null ? "-" : s.skor + "%";
-  if (s.arah === "naik") { $("skor").className = "big naik"; $("skorarah").textContent = "tren naik " + s.pertama + "% ke " + s.skor + "%"; }
-  else if (s.arah === "turun") { $("skor").className = "big turun"; $("skorarah").textContent = "tren turun " + s.pertama + "% ke " + s.skor + "%"; }
-  else { $("skor").className = "big datar"; $("skorarah").textContent = "datar " + s.skor + "% (" + s.jumlah + " laporan)"; }
-  $("bars").innerHTML = s.riwayat.map((r) => '<i style="height:' + Math.max(2, r.skor) + '%" title="' + esc(r.ts) + " - " + r.skor + '%"></i>').join("");
-  $("skorlist").innerHTML = s.riwayat.slice(-3).reverse().map((r) =>
-    "<li>" + esc(r.ts) + " <b>" + r.skor + "%</b> <span class='mut'>note " + r.note + ", link mati " + r.broken + ", nirlink " + r.orphan + "</span></li>").join("") || "<li class='mut'>belum ada laporan</li>";
-
-  const b = d.bus;
   $("busaktif").innerHTML = b.aktif.length
-    ? b.aktif.map((x) => "<div>" + esc(x) + "</div>").join("")
-    : "<div class='mut'>tidak ada sesi lain berjalan</div>";
+    ? "<div class='ok'>Ada " + b.aktif.length + " sesi lain yang sedang berjalan:</div>" + b.aktif.map((x) => "<div class='mut'>· " + esc(x) + "</div>").join("")
+    : "<div class='mut'>Tidak ada sesi lain yang sedang berjalan. Kalau Anda cuma membuka halaman ini, itu wajar.</div>";
   $("busklaim").innerHTML = b.klaim.length
-    ? b.klaim.map((k) => "<div class='warn'>klaim: " + esc(k.path) + " - " + esc(k.profil) + " (sesi " + esc(k.sesi) + ")</div>").join("")
-    : "<div class='mut'>tidak ada klaim</div>";
-  $("busentri").innerHTML = b.entri.map((x) => "<li>" + esc(x) + "</li>").join("") || "<li class='mut'>kosong</li>";
+    ? b.klaim.map((k) => "<div class='warn'>Sedang dipegang: " + esc(k.path) + " · " + esc(k.profil) + " (sesi " + esc(k.sesi) + ")</div>").join("")
+    : "<div class='mut'>Tidak ada note yang sedang dipegang.</div>";
+  $("busentri").innerHTML = b.entri.slice(0, 5).map((x) => "<li class='mut'>" + esc(x) + "</li>").join("") || "<li class='mut'>Belum ada catatan.</li>";
 
   $("patuh").innerHTML = b.patuh.length
-    ? b.patuh.map((p) => "<li><b>" + esc(p.profil) + "</b> <span class='mut'>buka " + p.buka + ", tutup " + p.tutup + "</span>"
-        + (p.belum_lapor ? " <span class='bad'>" + p.belum_lapor + " sesi belum lapor</span>" : " <span class='ok'>semua lapor</span>") + "</li>").join("")
-    : "<li class='mut'>tidak ada aktivitas bus 24 jam terakhir</li>";
+    ? b.patuh.map((p) => "<li><b>" + esc(p.profil) + "</b> <span class='mut'>buka " + p.buka + " sesi, laporan penutupan " + p.tutup + " ·</span>"
+        + (p.belum_lapor ? " <span class='bad'>" + p.belum_lapor + " sesi belum ditutup</span>" : " <span class='ok'>semua sesi sudah ditutup dengan laporan</span>") + "</li>").join("")
+    : "<li class='mut'>Tidak ada aktivitas bus dalam 24 jam terakhir.</li>";
 
-  const u = d.utang;
   $("utang").innerHTML =
-    kv("Link mati", u.dead_targets + " target / " + u.dead_refs + " rujukan", u.dead_targets ? "warn" : "ok") +
-    kv("Note nirlink", u.orphans, u.orphans ? "warn" : "ok") +
-    kv("Note", u.notes, "") +
-    kv("Ukuran", (u.bytes / 1048576).toFixed(1) + " MB", "");
-  $("calon").innerHTML = u.calon.map((c) => "<li>" + esc(c.target) + " <span class='mut'>" + c.refs + " rujukan</span></li>").join("")
-    || "<li class='mut'>tidak ada calon (ambang 5 rujukan)</li>";
+    kv("Link mati (note belum ditulis)", u.dead_targets + " target · " + u.dead_refs + " rujukan · " + (u.dead_targets ? "masih ada" : "bersih"), u.dead_targets ? "warn" : "ok") +
+    kv("Note nirlink (belum ditautkan)", u.orphans + (u.orphans ? " · masih ada" : " · bersih"), u.orphans ? "warn" : "ok") +
+    kv("Jumlah note", u.notes, "") +
+    kv("Ukuran vault", (u.bytes / 1048576).toFixed(1) + " MB", "");
+  $("calon").innerHTML = u.calon.map((c) => "<li>" + esc(c.target) + " <span class='mut'>dirujuk " + c.refs + " kali</span></li>").join("")
+    || "<li class='mut'>Tidak ada. Artinya belum ada judul note yang dirujuk 5 kali atau lebih tanpa note-nya.</li>";
 
-  const g = d.git;
-  $("git").innerHTML = kv("HEAD", g.head || "-", "") + kv("Berkas berubah", g.dirty, g.dirty ? "warn" : "ok");
-  $("gitlog").innerHTML = g.log.map((x) => "<li>" + esc(x) + "</li>").join("") || "<li class='mut'>git tidak terbaca</li>";
+  $("skor").textContent = (s.skor === null || s.skor === undefined) ? "belum ada laporan" : s.skor + "%";
+  if (s.arah === "naik") { $("skor").className = "big naik"; $("skorarah").textContent = "sedang naik, dari " + s.pertama + "% jadi " + s.skor + "%"; }
+  else if (s.arah === "turun") { $("skor").className = "big turun"; $("skorarah").textContent = "sedang turun, dari " + s.pertama + "% jadi " + s.skor + "%"; }
+  else { $("skor").className = "big datar"; $("skorarah").textContent = "datar di " + s.skor + "% dari " + s.jumlah + " laporan terakhir"; }
+  $("bars").innerHTML = s.riwayat.map((r) => '<i style="height:' + Math.max(2, r.skor) + '%" title="' + esc(r.ts) + " - " + r.skor + '%"></i>').join("");
+  $("skorlist").innerHTML = s.riwayat.slice(-3).reverse().map((r) =>
+    "<li><b>" + r.skor + "%</b> <span class='mut'>" + waktu(r.ts) + " · " + r.note + " note, " + r.broken + " link mati, " + r.orphan + " nirlink</span></li>").join("")
+    || "<li class='mut'>Belum ada laporan skor.</li>";
 
-  $("jejak").textContent = "data " + d.health.scanned_at_teks + " - skor dan kepatuhan adalah proksi terukur, bukan uji kausal";
+  $("git").innerHTML = kv("Commit terakhir (HEAD)", g.head || "-", "") + kv("Berkas berubah belum di-commit", g.dirty + (g.dirty ? " · masih ada" : " · bersih"), g.dirty ? "warn" : "ok");
+  $("gitlog").innerHTML = g.log.map((x) => "<li class='mut'>" + esc(x) + "</li>").join("") || "<li class='mut'>Git tidak terbaca.</li>";
+
+  const perlu = [];
+  if (u.dead_targets) perlu.push("<b class='warn'>" + u.dead_targets + " link mati</b> (judul note yang dirujuk tapi belum ditulis)");
+  if (u.orphans) perlu.push("<b class='warn'>" + u.orphans + " note nirlink</b> (belum ditautkan dari note lain)");
+  if (g.dirty) perlu.push("<b class='warn'>" + g.dirty + " berkas belum di-commit</b> (biasanya bus sesi dan laporan hasil generate)");
+  const belum = b.patuh.filter((p) => p.belum_lapor).map((p) => p.profil);
+  if (belum.length) perlu.push("<b class='warn'>belum melapor ke bus:</b> " + esc(belum.join(", ")));
+  const dasar = "<div class='mut'>Skor terakhir <b>" + ((s.skor === null || s.skor === undefined) ? "-" : s.skor + "%") + "</b> · vault " + u.notes + " note · data diambil " + (h.scanned_at ? waktu(h.scanned_at) : n(h.scanned_at_teks)) + "</div>";
+  $("ringkas").innerHTML = perlu.length
+    ? "<div>Perlu dilihat: " + perlu.join(" · ") + "</div>" + dasar
+    : "<div class='ok'>Semua rapi: tidak ada link mati, tidak ada note nirlink, tidak ada berkas tertinggal.</div>" + dasar;
+
+  $("jejak").textContent = "Data diambil " + (h.scanned_at ? waktu(h.scanned_at) : n(h.scanned_at_teks)) + " (" + n(h.scanned_at_teks) + "). Skor dan kerajinan melapor adalah angka pendekatan, bukan bukti sebab-akibat.";
 }
-function kv(k, v, cls) {
-  return "<div class='kv'><span class='mut'>" + esc(k) + "</span><span class='" + cls + "'>" + esc(v) + "</span></div>";
-}
-$("btn").onclick = async () => { await fetch("/api/scan", { method: "POST" }); muat(); };
+$("btn").onclick = async () => { $("jejak").textContent = "sedang memindai vault..."; await fetch("/api/scan", { method: "POST" }); muat(); };
 muat();
 hubung();
+setInterval(muat, 20000);
 </script>
 </body>
 </html>

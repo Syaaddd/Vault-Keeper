@@ -580,6 +580,7 @@ async fn panel(State(app): State<Arc<App>>) -> Json<serde_json::Value> {
             "uptime_s": app.started.elapsed().as_secs(),
             "clients_ws": app.tx.receiver_count(),
             "scan_ms": s.scan_ms,
+            "scanned_at": s.scanned_at,
             "scanned_at_teks": waktu,
         },
         "skor": baca_skor(&app.vault),

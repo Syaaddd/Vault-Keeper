@@ -117,6 +117,10 @@ python scripts/vaultd_keepalive.py --verbose
 ```
 
 
+## Tampilan GUI
+
+Halaman `/` sengaja dibuat bisa dibaca tanpa membuka kode: baris chip status di atas (layanan, waktu pindai terakhir, jendela terbuka), kartu ringkasan "Baca dulu kalau baru buka" yang menandai apa yang perlu dibereskan, lima kartu bernomor, dan kamus "Arti istilah" di bawah. Nilai yang masih bermasalah diberi kata penanda ("masih ada") selain warna, supaya tetap terbaca kalau warna tidak terlihat. Waktu ditampilkan relatif ("22 detik lalu"), bukan cap waktu mentah. Kalau WebSocket putus, halaman menyegarkan sendiri tiap 20 detik.
+
 ## Perawatan vault (fase TIDY)
 
 `scripts/sweep_links.py` menyapu link mati dengan urutan resolusi yang sama seperti aturan skill: nama persis (case-insensitive), `_Portal <stem>`, bentuk ternormalisasi, lalu satu-satunya kandidat berawalan sama (kunci minimal 6 aksara). Dry run sebagai bawaan; `--apply` menulis, `--unwrap` membuka wikilink salah sintaks jadi teks berkode. Perbaikan kurasi tangan (mis. `Nginx Reverse Proxy dan Load Balancer | Nginx Reverse Proxy dan Load Balancing`) ditulis di `04-Sistem/link_map.txt` dengan format `nama lama | nama baru`; entri yang note tujuannya tidak ada dilaporkan dan dilewati. Bagian `|alias`, `#bagian`, dan `^blok` di dalam wikilink dijaga; note hasil generate (`Vault Link Report.md`, `INDEX - Vault.md`) tidak disentuh.
