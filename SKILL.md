@@ -1,7 +1,7 @@
 ---
 name: vaultkeeper
 description: Use when working in the Obsidian vault (notes, recap, lint).
-version: 2.8.10
+version: 2.8.11
 author: Teknium (teknium1), Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]
